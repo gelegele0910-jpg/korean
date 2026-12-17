@@ -4,7 +4,7 @@
  * READ_ARTICLES：文章；target_words 的 surface 必須照順序出現在句子裡，vocab_id 指向 READ_VOCAB 或該篇的 challenge_vocab（+1 生字）。
  * VOCAB_ID_MAP：舊編號 → 新編號（2026-11 重新編號，migrate() 會把複習進度換過去）。
  * 檢查：tests/hangul.js 的 R1～R5。 */
-const TOPIK_TOPICS = [{"no": 1, "level": 1, "title": "自我介紹與國籍職業", "desc": "問候、名字、學生/上班族、各國名稱", "ids": ["v_1001", "v_1034"], "art": "art_101", "ready": true}, {"no": 2, "level": 1, "title": "家庭成員與稱謂", "desc": "父母、兄弟姊妹、爺爺奶奶、基本人稱", "ids": ["v_1035", "v_1068"], "art": "art_102", "ready": true}, {"no": 3, "level": 1, "title": "數字與日期（漢字詞數字）", "desc": "年月日、星期、電話號碼、樓層", "ids": ["v_1069", "v_1102"], "art": "art_103", "ready": true}, {"no": 4, "level": 1, "title": "時間與作息（固有詞數字）", "desc": "幾點幾分、早上/晚上、起床/睡覺", "ids": ["v_1103", "v_1136"], "art": "art_104", "ready": true}, {"no": 5, "level": 1, "title": "教室與文具用品", "desc": "書桌、鉛筆、課本、老師/同學、上課", "ids": ["v_1137", "v_1170"], "art": "art_105", "ready": true}, {"no": 6, "level": 1, "title": "居家空間與基本家具", "desc": "客廳、房間、床、電視、冰箱", "ids": ["v_1171", "v_1204"], "art": "art_106", "ready": true}, {"no": 7, "level": 1, "title": "位置與方位介詞", "desc": "上面、下面、裡面、旁邊、對面", "ids": ["v_1205", "v_1238"], "art": "art_107", "ready": true}, {"no": 8, "level": 1, "title": "常見交通工具", "desc": "公車、地鐵、計程車、飛機、走路", "ids": ["v_1239", "v_1272"], "art": "art_108", "ready": true}, {"no": 9, "level": 1, "title": "問路與城市地標", "desc": "學校、醫院、銀行、郵局、直走/左轉", "ids": ["v_1273", "v_1306"], "art": "art_109", "ready": true}, {"no": 10, "level": 1, "title": "咖啡廳與飲料點餐", "desc": "美式咖啡、拿鐵、果汁、冰的/熱的、一杯", "ids": ["v_1307", "v_1340"], "art": "art_110", "ready": true}, {"no": 11, "level": 1, "title": "韓國常見平民美食", "desc": "拌飯、烤肉、泡菜、拉麵、辣炒年糕", "ids": ["v_1341", "v_1374"], "art": "art_111", "ready": true}, {"no": 12, "level": 1, "title": "餐廳點餐與口味形容", "desc": "菜單、好吃/不好吃、辣、甜、鹹", "ids": ["v_1375", "v_1408"], "art": "art_112", "ready": true}, {"no": 13, "level": 1, "title": "水果與生鮮食材", "desc": "蘋果、香蕉、肉、魚、牛奶、麵包", "ids": ["v_1409", "v_1442"], "art": "art_113", "ready": true}, {"no": 14, "level": 1, "title": "超市購物與貨幣單位", "desc": "多少錢、便宜/貴、買、給、韓國貨幣", "ids": ["v_1443", "v_1476"], "art": "art_114", "ready": true}, {"no": 15, "level": 1, "title": "基礎服飾與配件", "desc": "衣服、褲子、鞋子、帽子、眼鏡、穿/戴", "ids": ["v_1477", "v_1510"], "art": "art_115", "ready": true}, {"no": 16, "level": 1, "title": "顏色與外觀形容詞", "desc": "紅黃藍黑白、大/小、長/短、漂亮", "ids": ["v_1511", "v_1544"], "art": "art_116", "ready": true}, {"no": 17, "level": 1, "title": "四季與基礎天氣", "desc": "春夏秋冬、晴天、下雨、下雪、冷/熱", "ids": ["v_1545", "v_1578"], "art": "art_117", "ready": true}, {"no": 18, "level": 1, "title": "週末休閒與基本興趣", "desc": "看電影、聽音樂、運動、看書、睡覺", "ids": ["v_1579", "v_1612"], "art": "art_118", "ready": true}, {"no": 19, "level": 1, "title": "基礎球類與常見運動", "desc": "足球、籃球、游泳、登山、散步", "ids": ["v_1613", "v_1646"], "art": "art_119", "ready": true}, {"no": 20, "level": 1, "title": "身體部位與基礎外觀", "desc": "頭、眼睛、鼻子、嘴巴、手、腳、高/矮", "ids": ["v_1647", "v_1680"], "art": "art_120", "ready": true}, {"no": 21, "level": 1, "title": "基礎情緒與心理狀態", "desc": "開心、難過、生氣、累、忙、無聊", "ids": ["v_1681", "v_1714"], "art": "art_121", "ready": true}, {"no": 22, "level": 1, "title": "電話聯絡與約定時間", "desc": "打電話、傳簡訊、見面、等一下、遲到", "ids": ["v_1715", "v_1748"], "art": "art_122", "ready": true}, {"no": 23, "level": 1, "title": "常用高頻基礎動詞（動作篇）", "desc": "去、來、吃、喝、看、聽、寫、讀", "ids": ["v_1749", "v_1782"], "art": "art_123", "ready": true}, {"no": 24, "level": 1, "title": "常用高頻基礎形容詞（狀態篇）", "desc": "好、壞、多、少、快、慢、難、簡單", "ids": ["v_1783", "v_1816"], "art": "art_124", "ready": true}, {"no": 25, "level": 1, "title": "基礎時間副詞與連接詞", "desc": "今天、明天、昨天、現在、然後、但是", "ids": ["v_1817", "v_1850"], "art": "art_125", "ready": true}, {"no": 26, "level": 2, "title": "醫院看診與常見症狀", "desc": "內科/牙科、感冒、發燒、頭痛、肚子痛", "ids": ["v_2001", "v_2038"], "art": "art_201", "ready": true}, {"no": 27, "level": 2, "title": "藥局買藥與保健習慣", "desc": "吃藥、處方箋、休息、打針、維他命", "ids": ["v_2039", "v_2076"], "art": "art_202", "ready": true}, {"no": 28, "level": 2, "title": "銀行開戶與換匯業務", "desc": "存摺、提款卡、換錢、匯款、密碼", "ids": ["v_2077", "v_2114"], "art": "art_203", "ready": true}, {"no": 29, "level": 2, "title": "郵局寄信與宅配物流", "desc": "包裹、明信片、寄送、地址、郵票", "ids": ["v_2115", "v_2152"], "art": "art_204", "ready": true}, {"no": 30, "level": 2, "title": "美容院剪髮與造型需求", "desc": "剪頭髮、燙髮、染髮、短一點、劉海", "ids": ["v_2153", "v_2190"], "art": "art_205", "ready": true}, {"no": 31, "level": 2, "title": "服飾店試穿與退換貨", "desc": "試衣間、尺寸、太緊/太鬆、換貨、刷卡/付現", "ids": ["v_2191", "v_2228"], "art": "art_206", "ready": true}, {"no": 32, "level": 2, "title": "住宿訂房與飯店設施", "desc": "單人房/雙人房、預約、辦理入住、早餐、鑰匙", "ids": ["v_2229", "v_2266"], "art": "art_207", "ready": true}, {"no": 33, "level": 2, "title": "機場出入境與搭機流程", "desc": "護照、機票、行李託運、海關、免稅店", "ids": ["v_2267", "v_2304"], "art": "art_208", "ready": true}, {"no": 34, "level": 2, "title": "搭乘大眾運輸與轉乘", "desc": "交通卡、加值、首班車/末班車、塞車、迷路", "ids": ["v_2305", "v_2342"], "art": "art_209", "ready": true}, {"no": 35, "level": 2, "title": "租屋看房與生活水電費", "desc": "保證金、月租、管理費、水電費、搬家", "ids": ["v_2343", "v_2380"], "art": "art_210", "ready": true}, {"no": 36, "level": 2, "title": "家務分工與打掃清潔", "desc": "洗衣服、洗碗、掃地、丟垃圾、整理", "ids": ["v_2381", "v_2418"], "art": "art_211", "ready": true}, {"no": 37, "level": 2, "title": "料理步驟與廚房用具", "desc": "切菜、煮、炒、煎、鍋子、刀子", "ids": ["v_2419", "v_2456"], "art": "art_212", "ready": true}, {"no": 38, "level": 2, "title": "節日慶祝與送禮文化", "desc": "生日、過年、中秋節、禮物、卡片、祝福", "ids": ["v_2457", "v_2494"], "art": "art_213", "ready": true}, {"no": 39, "level": 2, "title": "邀請作客與餐桌禮儀", "desc": "邀請、拜訪、準備食物、乾杯、道謝", "ids": ["v_2495", "v_2532"], "art": "art_214", "ready": true}, {"no": 40, "level": 2, "title": "性格特質與人物評價", "desc": "親切、活潑、安靜、誠實、懶惰、聰明", "ids": ["v_2533", "v_2570"], "art": "art_215", "ready": true}, {"no": 41, "level": 2, "title": "人際關係與社交互動", "desc": "朋友、前輩/後輩、鄰居、吵架、和好", "ids": ["v_2571", "v_2608"], "art": "art_216", "ready": true}, {"no": 42, "level": 2, "title": "戀愛約會與情感表達", "desc": "告白、約會、喜歡、想念、分手、結婚", "ids": ["v_2609", "v_2646"], "art": "art_217", "ready": true}, {"no": 43, "level": 2, "title": "學校生活與考試準備", "desc": "學期、作業、考試、及格、成績、圖書館", "ids": ["v_2647", "v_2684"], "art": "art_218", "ready": true}, {"no": 44, "level": 2, "title": "社團活動與才藝學習", "desc": "吉他、鋼琴、畫畫、拍照、參加比賽", "ids": ["v_2685", "v_2722"], "art": "art_219", "ready": true}, {"no": 45, "level": 2, "title": "旅遊規劃與觀光景點", "desc": "地圖、導遊、博物館、遊樂園、紀念品", "ids": ["v_2723", "v_2760"], "art": "art_220", "ready": true}, {"no": 46, "level": 2, "title": "地理環境與自然景觀", "desc": "山、海、江、島嶼、公園、風景", "ids": ["v_2761", "v_2798"], "art": "art_221", "ready": true}, {"no": 47, "level": 2, "title": "動植物與寵物飼養", "desc": "小狗、小貓、養寵物、餵食、花、樹", "ids": ["v_2799", "v_2836"], "art": "art_222", "ready": true}, {"no": 48, "level": 2, "title": "電影院與表演藝術觀賞", "desc": "買票、座位、演員、主角、劇情、感動", "ids": ["v_2837", "v_2874"], "art": "art_223", "ready": true}, {"no": 49, "level": 2, "title": "手機通訊與網路使用", "desc": "智慧型手機、網路、下載、搜尋、充電", "ids": ["v_2875", "v_2912"], "art": "art_224", "ready": true}, {"no": 50, "level": 2, "title": "社群媒體與拍照分享", "desc": "上傳、留言、按讚、自拍、影片", "ids": ["v_2913", "v_2950"], "art": "art_225", "ready": true}, {"no": 51, "level": 2, "title": "氣候變化與季節災害", "desc": "颱風、梅雨、霧霾、溫度、乾燥/潮濕", "ids": ["v_2951", "v_2988"], "art": "art_226", "ready": false}, {"no": 52, "level": 2, "title": "交通安全與突發狀況", "desc": "紅綠燈、斑馬線、交通事故、警察局、遺失物品", "ids": ["v_2989", "v_3026"], "art": "art_227", "ready": false}, {"no": 53, "level": 2, "title": "個人習慣與生活改變", "desc": "早起、熬夜、減肥、戒菸、養成習慣", "ids": ["v_3027", "v_3064"], "art": "art_228", "ready": false}, {"no": 54, "level": 2, "title": "計畫安排與未來夢想", "desc": "決定、準備、希望、成功、失敗、努力", "ids": ["v_3065", "v_3102"], "art": "art_229", "ready": false}, {"no": 55, "level": 2, "title": "程度副詞與語氣轉折詞", "desc": "非常、稍微、完全、突然、所以、因此", "ids": ["v_3103", "v_3140"], "art": "art_230", "ready": false}];
+const TOPIK_TOPICS = [{"no": 1, "level": 1, "title": "自我介紹與國籍職業", "desc": "問候、名字、學生/上班族、各國名稱", "ids": ["v_1001", "v_1034"], "art": "art_101", "ready": true}, {"no": 2, "level": 1, "title": "家庭成員與稱謂", "desc": "父母、兄弟姊妹、爺爺奶奶、基本人稱", "ids": ["v_1035", "v_1068"], "art": "art_102", "ready": true}, {"no": 3, "level": 1, "title": "數字與日期（漢字詞數字）", "desc": "年月日、星期、電話號碼、樓層", "ids": ["v_1069", "v_1102"], "art": "art_103", "ready": true}, {"no": 4, "level": 1, "title": "時間與作息（固有詞數字）", "desc": "幾點幾分、早上/晚上、起床/睡覺", "ids": ["v_1103", "v_1136"], "art": "art_104", "ready": true}, {"no": 5, "level": 1, "title": "教室與文具用品", "desc": "書桌、鉛筆、課本、老師/同學、上課", "ids": ["v_1137", "v_1170"], "art": "art_105", "ready": true}, {"no": 6, "level": 1, "title": "居家空間與基本家具", "desc": "客廳、房間、床、電視、冰箱", "ids": ["v_1171", "v_1204"], "art": "art_106", "ready": true}, {"no": 7, "level": 1, "title": "位置與方位介詞", "desc": "上面、下面、裡面、旁邊、對面", "ids": ["v_1205", "v_1238"], "art": "art_107", "ready": true}, {"no": 8, "level": 1, "title": "常見交通工具", "desc": "公車、地鐵、計程車、飛機、走路", "ids": ["v_1239", "v_1272"], "art": "art_108", "ready": true}, {"no": 9, "level": 1, "title": "問路與城市地標", "desc": "學校、醫院、銀行、郵局、直走/左轉", "ids": ["v_1273", "v_1306"], "art": "art_109", "ready": true}, {"no": 10, "level": 1, "title": "咖啡廳與飲料點餐", "desc": "美式咖啡、拿鐵、果汁、冰的/熱的、一杯", "ids": ["v_1307", "v_1340"], "art": "art_110", "ready": true}, {"no": 11, "level": 1, "title": "韓國常見平民美食", "desc": "拌飯、烤肉、泡菜、拉麵、辣炒年糕", "ids": ["v_1341", "v_1374"], "art": "art_111", "ready": true}, {"no": 12, "level": 1, "title": "餐廳點餐與口味形容", "desc": "菜單、好吃/不好吃、辣、甜、鹹", "ids": ["v_1375", "v_1408"], "art": "art_112", "ready": true}, {"no": 13, "level": 1, "title": "水果與生鮮食材", "desc": "蘋果、香蕉、肉、魚、牛奶、麵包", "ids": ["v_1409", "v_1442"], "art": "art_113", "ready": true}, {"no": 14, "level": 1, "title": "超市購物與貨幣單位", "desc": "多少錢、便宜/貴、買、給、韓國貨幣", "ids": ["v_1443", "v_1476"], "art": "art_114", "ready": true}, {"no": 15, "level": 1, "title": "基礎服飾與配件", "desc": "衣服、褲子、鞋子、帽子、眼鏡、穿/戴", "ids": ["v_1477", "v_1510"], "art": "art_115", "ready": true}, {"no": 16, "level": 1, "title": "顏色與外觀形容詞", "desc": "紅黃藍黑白、大/小、長/短、漂亮", "ids": ["v_1511", "v_1544"], "art": "art_116", "ready": true}, {"no": 17, "level": 1, "title": "四季與基礎天氣", "desc": "春夏秋冬、晴天、下雨、下雪、冷/熱", "ids": ["v_1545", "v_1578"], "art": "art_117", "ready": true}, {"no": 18, "level": 1, "title": "週末休閒與基本興趣", "desc": "看電影、聽音樂、運動、看書、睡覺", "ids": ["v_1579", "v_1612"], "art": "art_118", "ready": true}, {"no": 19, "level": 1, "title": "基礎球類與常見運動", "desc": "足球、籃球、游泳、登山、散步", "ids": ["v_1613", "v_1646"], "art": "art_119", "ready": true}, {"no": 20, "level": 1, "title": "身體部位與基礎外觀", "desc": "頭、眼睛、鼻子、嘴巴、手、腳、高/矮", "ids": ["v_1647", "v_1680"], "art": "art_120", "ready": true}, {"no": 21, "level": 1, "title": "基礎情緒與心理狀態", "desc": "開心、難過、生氣、累、忙、無聊", "ids": ["v_1681", "v_1714"], "art": "art_121", "ready": true}, {"no": 22, "level": 1, "title": "電話聯絡與約定時間", "desc": "打電話、傳簡訊、見面、等一下、遲到", "ids": ["v_1715", "v_1748"], "art": "art_122", "ready": true}, {"no": 23, "level": 1, "title": "常用高頻基礎動詞（動作篇）", "desc": "去、來、吃、喝、看、聽、寫、讀", "ids": ["v_1749", "v_1782"], "art": "art_123", "ready": true}, {"no": 24, "level": 1, "title": "常用高頻基礎形容詞（狀態篇）", "desc": "好、壞、多、少、快、慢、難、簡單", "ids": ["v_1783", "v_1816"], "art": "art_124", "ready": true}, {"no": 25, "level": 1, "title": "基礎時間副詞與連接詞", "desc": "今天、明天、昨天、現在、然後、但是", "ids": ["v_1817", "v_1850"], "art": "art_125", "ready": true}, {"no": 26, "level": 2, "title": "醫院看診與常見症狀", "desc": "內科/牙科、感冒、發燒、頭痛、肚子痛", "ids": ["v_2001", "v_2038"], "art": "art_201", "ready": true}, {"no": 27, "level": 2, "title": "藥局買藥與保健習慣", "desc": "吃藥、處方箋、休息、打針、維他命", "ids": ["v_2039", "v_2076"], "art": "art_202", "ready": true}, {"no": 28, "level": 2, "title": "銀行開戶與換匯業務", "desc": "存摺、提款卡、換錢、匯款、密碼", "ids": ["v_2077", "v_2114"], "art": "art_203", "ready": true}, {"no": 29, "level": 2, "title": "郵局寄信與宅配物流", "desc": "包裹、明信片、寄送、地址、郵票", "ids": ["v_2115", "v_2152"], "art": "art_204", "ready": true}, {"no": 30, "level": 2, "title": "美容院剪髮與造型需求", "desc": "剪頭髮、燙髮、染髮、短一點、劉海", "ids": ["v_2153", "v_2190"], "art": "art_205", "ready": true}, {"no": 31, "level": 2, "title": "服飾店試穿與退換貨", "desc": "試衣間、尺寸、太緊/太鬆、換貨、刷卡/付現", "ids": ["v_2191", "v_2228"], "art": "art_206", "ready": true}, {"no": 32, "level": 2, "title": "住宿訂房與飯店設施", "desc": "單人房/雙人房、預約、辦理入住、早餐、鑰匙", "ids": ["v_2229", "v_2266"], "art": "art_207", "ready": true}, {"no": 33, "level": 2, "title": "機場出入境與搭機流程", "desc": "護照、機票、行李託運、海關、免稅店", "ids": ["v_2267", "v_2304"], "art": "art_208", "ready": true}, {"no": 34, "level": 2, "title": "搭乘大眾運輸與轉乘", "desc": "交通卡、加值、首班車/末班車、塞車、迷路", "ids": ["v_2305", "v_2342"], "art": "art_209", "ready": true}, {"no": 35, "level": 2, "title": "租屋看房與生活水電費", "desc": "保證金、月租、管理費、水電費、搬家", "ids": ["v_2343", "v_2380"], "art": "art_210", "ready": true}, {"no": 36, "level": 2, "title": "家務分工與打掃清潔", "desc": "洗衣服、洗碗、掃地、丟垃圾、整理", "ids": ["v_2381", "v_2418"], "art": "art_211", "ready": true}, {"no": 37, "level": 2, "title": "料理步驟與廚房用具", "desc": "切菜、煮、炒、煎、鍋子、刀子", "ids": ["v_2419", "v_2456"], "art": "art_212", "ready": true}, {"no": 38, "level": 2, "title": "節日慶祝與送禮文化", "desc": "生日、過年、中秋節、禮物、卡片、祝福", "ids": ["v_2457", "v_2494"], "art": "art_213", "ready": true}, {"no": 39, "level": 2, "title": "邀請作客與餐桌禮儀", "desc": "邀請、拜訪、準備食物、乾杯、道謝", "ids": ["v_2495", "v_2532"], "art": "art_214", "ready": true}, {"no": 40, "level": 2, "title": "性格特質與人物評價", "desc": "親切、活潑、安靜、誠實、懶惰、聰明", "ids": ["v_2533", "v_2570"], "art": "art_215", "ready": true}, {"no": 41, "level": 2, "title": "人際關係與社交互動", "desc": "朋友、前輩/後輩、鄰居、吵架、和好", "ids": ["v_2571", "v_2608"], "art": "art_216", "ready": true}, {"no": 42, "level": 2, "title": "戀愛約會與情感表達", "desc": "告白、約會、喜歡、想念、分手、結婚", "ids": ["v_2609", "v_2646"], "art": "art_217", "ready": true}, {"no": 43, "level": 2, "title": "學校生活與考試準備", "desc": "學期、作業、考試、及格、成績、圖書館", "ids": ["v_2647", "v_2684"], "art": "art_218", "ready": true}, {"no": 44, "level": 2, "title": "社團活動與才藝學習", "desc": "吉他、鋼琴、畫畫、拍照、參加比賽", "ids": ["v_2685", "v_2722"], "art": "art_219", "ready": true}, {"no": 45, "level": 2, "title": "旅遊規劃與觀光景點", "desc": "地圖、導遊、博物館、遊樂園、紀念品", "ids": ["v_2723", "v_2760"], "art": "art_220", "ready": true}, {"no": 46, "level": 2, "title": "地理環境與自然景觀", "desc": "山、海、江、島嶼、公園、風景", "ids": ["v_2761", "v_2798"], "art": "art_221", "ready": true}, {"no": 47, "level": 2, "title": "動植物與寵物飼養", "desc": "小狗、小貓、養寵物、餵食、花、樹", "ids": ["v_2799", "v_2836"], "art": "art_222", "ready": true}, {"no": 48, "level": 2, "title": "電影院與表演藝術觀賞", "desc": "買票、座位、演員、主角、劇情、感動", "ids": ["v_2837", "v_2874"], "art": "art_223", "ready": true}, {"no": 49, "level": 2, "title": "手機通訊與網路使用", "desc": "智慧型手機、網路、下載、搜尋、充電", "ids": ["v_2875", "v_2912"], "art": "art_224", "ready": true}, {"no": 50, "level": 2, "title": "社群媒體與拍照分享", "desc": "上傳、留言、按讚、自拍、影片", "ids": ["v_2913", "v_2950"], "art": "art_225", "ready": true}, {"no": 51, "level": 2, "title": "氣候變化與季節災害", "desc": "颱風、梅雨、霧霾、溫度、乾燥/潮濕", "ids": ["v_2951", "v_2988"], "art": "art_226", "ready": true}, {"no": 52, "level": 2, "title": "交通安全與突發狀況", "desc": "紅綠燈、斑馬線、交通事故、警察局、遺失物品", "ids": ["v_2989", "v_3026"], "art": "art_227", "ready": true}, {"no": 53, "level": 2, "title": "個人習慣與生活改變", "desc": "早起、熬夜、減肥、戒菸、養成習慣", "ids": ["v_3027", "v_3064"], "art": "art_228", "ready": true}, {"no": 54, "level": 2, "title": "計畫安排與未來夢想", "desc": "決定、準備、希望、成功、失敗、努力", "ids": ["v_3065", "v_3102"], "art": "art_229", "ready": true}, {"no": 55, "level": 2, "title": "程度副詞與語氣轉折詞", "desc": "非常、稍微、完全、突然、所以、因此", "ids": ["v_3103", "v_3140"], "art": "art_230", "ready": true}];
 
 const VOCAB_ID_MAP = {"v_1029": "v_1118", "v_1011": "v_1307", "v_1003": "v_1308", "v_1022": "v_1309", "v_1001": "v_1341", "v_1002": "v_1342", "v_1013": "v_1343", "v_1014": "v_1344", "v_1015": "v_1345", "v_1016": "v_1346", "v_1004": "v_1375", "v_1005": "v_1376", "v_1017": "v_1377", "v_1018": "v_1378", "v_1019": "v_1379", "v_1023": "v_1380", "v_1024": "v_1381", "v_1025": "v_1382", "v_1026": "v_1383", "v_1027": "v_1384", "v_1028": "v_1385", "v_1030": "v_1386", "v_1006": "v_1409", "v_1007": "v_1410", "v_1008": "v_1411", "v_1009": "v_1412", "v_1010": "v_1413", "v_1012": "v_1414", "v_1020": "v_1749", "v_1021": "v_1750"};
 const ARTICLE_ID_MAP = { 'art_101:new_01': 'art_112:new_01', 'art_101:new_02': 'art_112:new_02' };
@@ -19809,6 +19809,2096 @@ const READ_VOCAB = [
   "meaning_zh": "名人",
   "example_ko": "유명인이 제 게시물에 댓글을 달았어요.",
   "example_zh": "名人在我的貼文下留言了。"
+ },
+ {
+  "id": "v_2951",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "기후",
+  "pos": "名詞",
+  "hanja": "氣候",
+  "meaning_zh": "氣候",
+  "example_ko": "대만의 기후는 따뜻해요.",
+  "example_zh": "台灣的氣候很溫暖。"
+ },
+ {
+  "id": "v_2952",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "기온",
+  "pos": "名詞",
+  "hanja": "氣溫",
+  "meaning_zh": "氣溫",
+  "example_ko": "오늘 기온이 많이 떨어졌어요.",
+  "example_zh": "今天氣溫下降很多。"
+ },
+ {
+  "id": "v_2953",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "온도",
+  "pos": "名詞",
+  "hanja": "溫度",
+  "meaning_zh": "溫度",
+  "example_ko": "방 온도를 좀 올려 주세요.",
+  "example_zh": "請把房間溫度調高一點。"
+ },
+ {
+  "id": "v_2954",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "습도",
+  "pos": "名詞",
+  "hanja": "濕度",
+  "meaning_zh": "濕度",
+  "example_ko": "여름에는 습도가 높아요.",
+  "example_zh": "夏天濕度很高。"
+ },
+ {
+  "id": "v_2955",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "영하",
+  "pos": "名詞",
+  "hanja": "零下",
+  "meaning_zh": "零下",
+  "example_ko": "아침 기온이 영하 십 도예요.",
+  "example_zh": "早上氣溫零下十度。"
+ },
+ {
+  "id": "v_2956",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "영상",
+  "pos": "名詞",
+  "hanja": "零上",
+  "meaning_zh": "零上（氣溫）",
+  "example_ko": "낮에는 영상으로 올라가요.",
+  "example_zh": "白天會回升到零度以上。"
+ },
+ {
+  "id": "v_2957",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "태풍",
+  "pos": "名詞",
+  "hanja": "颱風",
+  "meaning_zh": "颱風",
+  "example_ko": "태풍 때문에 비행기가 결항됐어요.",
+  "example_zh": "因為颱風班機停飛了。"
+ },
+ {
+  "id": "v_2958",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "장마",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "梅雨（季）",
+  "example_ko": "한국은 칠월에 장마가 시작돼요.",
+  "example_zh": "韓國七月進入梅雨季。"
+ },
+ {
+  "id": "v_2959",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "홍수",
+  "pos": "名詞",
+  "hanja": "洪水",
+  "meaning_zh": "洪水、淹水",
+  "example_ko": "비가 많이 와서 홍수가 났어요.",
+  "example_zh": "雨下太多，淹水了。"
+ },
+ {
+  "id": "v_2960",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "가뭄",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "乾旱",
+  "example_ko": "가뭄 때문에 물이 부족해요.",
+  "example_zh": "因為乾旱缺水。"
+ },
+ {
+  "id": "v_2961",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "폭염",
+  "pos": "名詞",
+  "hanja": "暴炎",
+  "meaning_zh": "酷暑、熱浪",
+  "example_ko": "폭염 때문에 밖에 나가기 힘들어요.",
+  "example_zh": "因為熱浪很難出門。"
+ },
+ {
+  "id": "v_2962",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "한파",
+  "pos": "名詞",
+  "hanja": "寒波",
+  "meaning_zh": "寒流",
+  "example_ko": "한파가 와서 길이 얼었어요.",
+  "example_zh": "寒流來了，路面結冰了。"
+ },
+ {
+  "id": "v_2963",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "폭설",
+  "pos": "名詞",
+  "hanja": "暴雪",
+  "meaning_zh": "大雪、暴雪",
+  "example_ko": "폭설 때문에 학교가 쉬었어요.",
+  "example_zh": "因為大雪學校停課了。"
+ },
+ {
+  "id": "v_2964",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "미세먼지",
+  "pos": "名詞",
+  "hanja": "微細",
+  "meaning_zh": "細懸浮微粒（PM2.5）、霧霾",
+  "example_ko": "미세먼지가 심해서 마스크를 썼어요.",
+  "example_zh": "霧霾很嚴重，所以戴了口罩。"
+ },
+ {
+  "id": "v_2965",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "황사",
+  "pos": "名詞",
+  "hanja": "黃砂",
+  "meaning_zh": "沙塵暴、黃沙",
+  "example_ko": "봄에는 황사가 와요.",
+  "example_zh": "春天會有沙塵暴。"
+ },
+ {
+  "id": "v_2966",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "안개",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "霧",
+  "example_ko": "안개가 껴서 앞이 안 보여요.",
+  "example_zh": "起霧了，看不到前面。"
+ },
+ {
+  "id": "v_2967",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "천둥",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "雷聲、打雷",
+  "example_ko": "밤에 천둥이 쳤어요.",
+  "example_zh": "晚上打雷了。"
+ },
+ {
+  "id": "v_2968",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "번개",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "閃電",
+  "example_ko": "번개가 번쩍했어요.",
+  "example_zh": "閃電一閃。"
+ },
+ {
+  "id": "v_2969",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "소나기",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "陣雨、雷陣雨",
+  "example_ko": "갑자기 소나기가 내렸어요.",
+  "example_zh": "突然下起了陣雨。"
+ },
+ {
+  "id": "v_2970",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "지진",
+  "pos": "名詞",
+  "hanja": "地震",
+  "meaning_zh": "地震",
+  "example_ko": "어젯밤에 지진이 났어요.",
+  "example_zh": "昨晚發生了地震。"
+ },
+ {
+  "id": "v_2971",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "산불",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "山火、森林火災",
+  "example_ko": "건조해서 산불이 자주 나요.",
+  "example_zh": "天氣乾燥，常發生山火。"
+ },
+ {
+  "id": "v_2972",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "피해",
+  "pos": "名詞",
+  "hanja": "被害",
+  "meaning_zh": "災害、損失、受害",
+  "example_ko": "태풍 피해가 컸어요.",
+  "example_zh": "颱風造成的損失很大。"
+ },
+ {
+  "id": "v_2973",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "대피하다",
+  "pos": "動詞",
+  "hanja": "待避",
+  "meaning_zh": "避難、疏散",
+  "example_ko": "사람들이 안전한 곳으로 대피했어요.",
+  "example_zh": "人們疏散到安全的地方。"
+ },
+ {
+  "id": "v_2974",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "건조하다",
+  "pos": "形容詞",
+  "hanja": "乾燥",
+  "meaning_zh": "乾燥",
+  "example_ko": "겨울에는 피부가 건조해요.",
+  "example_zh": "冬天皮膚很乾。"
+ },
+ {
+  "id": "v_2975",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "습하다",
+  "pos": "形容詞",
+  "hanja": "濕",
+  "meaning_zh": "潮濕",
+  "example_ko": "장마철에는 너무 습해요.",
+  "example_zh": "梅雨季太潮濕了。"
+ },
+ {
+  "id": "v_2976",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "무덥다",
+  "pos": "形容詞",
+  "hanja": null,
+  "meaning_zh": "悶熱",
+  "example_ko": "날씨가 정말 무더워요.",
+  "example_zh": "天氣真悶熱。"
+ },
+ {
+  "id": "v_2977",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "포근하다",
+  "pos": "形容詞",
+  "hanja": null,
+  "meaning_zh": "暖和（天氣）",
+  "example_ko": "오늘은 겨울인데 포근해요.",
+  "example_zh": "今天雖然是冬天，但很暖和。"
+ },
+ {
+  "id": "v_2978",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "선선하다",
+  "pos": "形容詞",
+  "hanja": null,
+  "meaning_zh": "涼快（天氣微涼）",
+  "example_ko": "가을 바람이 선선해요.",
+  "example_zh": "秋風很涼快。"
+ },
+ {
+  "id": "v_2979",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "예보",
+  "pos": "名詞",
+  "hanja": "豫報",
+  "meaning_zh": "預報",
+  "example_ko": "내일 비가 온다는 예보가 있어요.",
+  "example_zh": "預報說明天會下雨。"
+ },
+ {
+  "id": "v_2980",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "기상청",
+  "pos": "名詞",
+  "hanja": "氣象廳",
+  "meaning_zh": "氣象局",
+  "example_ko": "기상청에서 태풍 소식을 발표했어요.",
+  "example_zh": "氣象局發布了颱風消息。"
+ },
+ {
+  "id": "v_2981",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "주의보",
+  "pos": "名詞",
+  "hanja": "注意報",
+  "meaning_zh": "（氣象）特報、警報",
+  "example_ko": "폭염 주의보가 내려졌어요.",
+  "example_zh": "發布了高溫特報。"
+ },
+ {
+  "id": "v_2982",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "온난화",
+  "pos": "名詞",
+  "hanja": "溫暖化",
+  "meaning_zh": "（全球）暖化",
+  "example_ko": "지구 온난화가 심해지고 있어요.",
+  "example_zh": "全球暖化越來越嚴重。"
+ },
+ {
+  "id": "v_2983",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "그치다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "（雨、雪）停",
+  "example_ko": "비가 그쳤어요.",
+  "example_zh": "雨停了。"
+ },
+ {
+  "id": "v_2984",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "녹다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "融化",
+  "example_ko": "눈이 다 녹았어요.",
+  "example_zh": "雪都融化了。"
+ },
+ {
+  "id": "v_2985",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "얼다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "結冰、凍",
+  "example_ko": "강물이 꽁꽁 얼었어요.",
+  "example_zh": "河水凍得硬邦邦的。"
+ },
+ {
+  "id": "v_2986",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "쏟아지다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "傾瀉、（雨）傾盆而下",
+  "example_ko": "비가 쏟아지고 있어요.",
+  "example_zh": "正在下傾盆大雨。"
+ },
+ {
+  "id": "v_2987",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "강하다",
+  "pos": "形容詞",
+  "hanja": "強",
+  "meaning_zh": "強、強烈",
+  "example_ko": "바람이 아주 강해요.",
+  "example_zh": "風非常強。"
+ },
+ {
+  "id": "v_2988",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "word": "약하다",
+  "pos": "形容詞",
+  "hanja": "弱",
+  "meaning_zh": "弱",
+  "example_ko": "비가 약하게 와요.",
+  "example_zh": "雨下得不大。"
+ },
+ {
+  "id": "v_2989",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "신호등",
+  "pos": "名詞",
+  "hanja": "信號燈",
+  "meaning_zh": "紅綠燈",
+  "example_ko": "신호등이 빨간불이에요.",
+  "example_zh": "紅綠燈是紅燈。"
+ },
+ {
+  "id": "v_2990",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "횡단보도",
+  "pos": "名詞",
+  "hanja": "橫斷步道",
+  "meaning_zh": "斑馬線、行人穿越道",
+  "example_ko": "횡단보도로 건너세요.",
+  "example_zh": "請走斑馬線過馬路。"
+ },
+ {
+  "id": "v_2991",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "신호",
+  "pos": "名詞",
+  "hanja": "信號",
+  "meaning_zh": "號誌、信號",
+  "example_ko": "신호를 잘 지키세요.",
+  "example_zh": "請遵守交通號誌。"
+ },
+ {
+  "id": "v_2992",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "보행자",
+  "pos": "名詞",
+  "hanja": "步行者",
+  "meaning_zh": "行人",
+  "example_ko": "운전자는 보행자를 조심해야 해요.",
+  "example_zh": "駕駛要小心行人。"
+ },
+ {
+  "id": "v_2993",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "인도",
+  "pos": "名詞",
+  "hanja": "人道",
+  "meaning_zh": "人行道",
+  "example_ko": "자전거는 인도로 다니면 안 돼요.",
+  "example_zh": "腳踏車不能騎在人行道上。"
+ },
+ {
+  "id": "v_2994",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "차도",
+  "pos": "名詞",
+  "hanja": "車道",
+  "meaning_zh": "車道",
+  "example_ko": "아이가 차도로 뛰어나갔어요.",
+  "example_zh": "小孩衝到車道上了。"
+ },
+ {
+  "id": "v_2995",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "교통사고",
+  "pos": "名詞",
+  "hanja": "交通事故",
+  "meaning_zh": "交通事故、車禍",
+  "example_ko": "교통사고가 나서 길이 막혀요.",
+  "example_zh": "發生車禍，路很塞。"
+ },
+ {
+  "id": "v_2996",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "사고",
+  "pos": "名詞",
+  "hanja": "事故",
+  "meaning_zh": "事故",
+  "example_ko": "사고가 나면 바로 신고하세요.",
+  "example_zh": "發生事故請馬上報案。"
+ },
+ {
+  "id": "v_2997",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "부딪치다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "撞、碰撞",
+  "example_ko": "자전거와 부딪쳤어요.",
+  "example_zh": "和腳踏車撞到了。"
+ },
+ {
+  "id": "v_2998",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "경찰서",
+  "pos": "名詞",
+  "hanja": "警察署",
+  "meaning_zh": "警察局",
+  "example_ko": "경찰서에 지갑을 찾으러 갔어요.",
+  "example_zh": "去警察局找錢包。"
+ },
+ {
+  "id": "v_2999",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "분실물",
+  "pos": "名詞",
+  "hanja": "紛失物",
+  "meaning_zh": "遺失物",
+  "example_ko": "분실물 센터에 가 보세요.",
+  "example_zh": "請去遺失物中心看看。"
+ },
+ {
+  "id": "v_3000",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "잃어버리다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "弄丟、遺失",
+  "example_ko": "지하철에서 우산을 잃어버렸어요.",
+  "example_zh": "在地鐵上弄丟了雨傘。"
+ },
+ {
+  "id": "v_3001",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "도둑",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "小偷",
+  "example_ko": "도둑이 들었어요.",
+  "example_zh": "家裡遭小偷了。"
+ },
+ {
+  "id": "v_3002",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "소매치기",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "扒手",
+  "example_ko": "관광지에서는 소매치기를 조심하세요.",
+  "example_zh": "在觀光景點要小心扒手。"
+ },
+ {
+  "id": "v_3003",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "훔치다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "偷",
+  "example_ko": "누가 제 자전거를 훔쳤어요.",
+  "example_zh": "有人偷了我的腳踏車。"
+ },
+ {
+  "id": "v_3004",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "헬멧",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "安全帽",
+  "example_ko": "오토바이를 탈 때 헬멧을 써야 해요.",
+  "example_zh": "騎機車時要戴安全帽。"
+ },
+ {
+  "id": "v_3005",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "과속",
+  "pos": "名詞",
+  "hanja": "過速",
+  "meaning_zh": "超速",
+  "example_ko": "과속하면 위험해요.",
+  "example_zh": "超速很危險。"
+ },
+ {
+  "id": "v_3006",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "음주운전",
+  "pos": "名詞",
+  "hanja": "飮酒運轉",
+  "meaning_zh": "酒駕",
+  "example_ko": "음주운전은 절대 안 돼요.",
+  "example_zh": "絕對不可以酒駕。"
+ },
+ {
+  "id": "v_3007",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "주차하다",
+  "pos": "動詞",
+  "hanja": "駐車",
+  "meaning_zh": "停車",
+  "example_ko": "여기에 주차하면 안 돼요.",
+  "example_zh": "這裡不能停車。"
+ },
+ {
+  "id": "v_3008",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "벌금",
+  "pos": "名詞",
+  "hanja": "罰金",
+  "meaning_zh": "罰款",
+  "example_ko": "신호를 위반해서 벌금을 냈어요.",
+  "example_zh": "闖紅燈被罰了錢。"
+ },
+ {
+  "id": "v_3009",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "위반하다",
+  "pos": "動詞",
+  "hanja": "違反",
+  "meaning_zh": "違反",
+  "example_ko": "교통 법규를 위반하지 마세요.",
+  "example_zh": "請不要違反交通規則。"
+ },
+ {
+  "id": "v_3010",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "주의하다",
+  "pos": "動詞",
+  "hanja": "注意",
+  "meaning_zh": "注意、留意",
+  "example_ko": "미끄러우니까 주의하세요.",
+  "example_zh": "地很滑，請注意。"
+ },
+ {
+  "id": "v_3011",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "비상구",
+  "pos": "名詞",
+  "hanja": "非常口",
+  "meaning_zh": "緊急出口",
+  "example_ko": "비상구는 저쪽에 있어요.",
+  "example_zh": "緊急出口在那邊。"
+ },
+ {
+  "id": "v_3012",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "소화기",
+  "pos": "名詞",
+  "hanja": "消火器",
+  "meaning_zh": "滅火器",
+  "example_ko": "소화기 사용법을 배웠어요.",
+  "example_zh": "學了滅火器的使用方法。"
+ },
+ {
+  "id": "v_3013",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "화재",
+  "pos": "名詞",
+  "hanja": "火災",
+  "meaning_zh": "火災",
+  "example_ko": "화재가 나면 119에 전화하세요.",
+  "example_zh": "發生火災請打 119。"
+ },
+ {
+  "id": "v_3014",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "목격하다",
+  "pos": "動詞",
+  "hanja": "目擊",
+  "meaning_zh": "目擊",
+  "example_ko": "사고를 목격했어요.",
+  "example_zh": "目擊了事故。"
+ },
+ {
+  "id": "v_3015",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "피하다",
+  "pos": "動詞",
+  "hanja": "避",
+  "meaning_zh": "避開、躲",
+  "example_ko": "차를 피하다가 넘어졌어요.",
+  "example_zh": "閃車的時候跌倒了。"
+ },
+ {
+  "id": "v_3016",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "무단횡단",
+  "pos": "名詞",
+  "hanja": "無斷橫斷",
+  "meaning_zh": "任意穿越馬路",
+  "example_ko": "무단횡단을 하면 위험해요.",
+  "example_zh": "任意穿越馬路很危險。"
+ },
+ {
+  "id": "v_3017",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "운전자",
+  "pos": "名詞",
+  "hanja": "運轉者",
+  "meaning_zh": "駕駛人",
+  "example_ko": "운전자가 차에서 내렸어요.",
+  "example_zh": "駕駛下了車。"
+ },
+ {
+  "id": "v_3018",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "보험",
+  "pos": "名詞",
+  "hanja": "保險",
+  "meaning_zh": "保險",
+  "example_ko": "자동차 보험에 가입했어요.",
+  "example_zh": "保了汽車保險。"
+ },
+ {
+  "id": "v_3019",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "블랙박스",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "行車記錄器",
+  "example_ko": "블랙박스에 사고 장면이 찍혔어요.",
+  "example_zh": "行車記錄器拍到了事故畫面。"
+ },
+ {
+  "id": "v_3020",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "미끄럽다",
+  "pos": "形容詞",
+  "hanja": null,
+  "meaning_zh": "滑",
+  "example_ko": "눈이 와서 길이 미끄러워요.",
+  "example_zh": "下雪了，路很滑。"
+ },
+ {
+  "id": "v_3021",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "교차로",
+  "pos": "名詞",
+  "hanja": "交叉路",
+  "meaning_zh": "交叉路口",
+  "example_ko": "교차로에서 사고가 났어요.",
+  "example_zh": "在交叉路口發生了事故。"
+ },
+ {
+  "id": "v_3022",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "접촉사고",
+  "pos": "名詞",
+  "hanja": "接觸事故",
+  "meaning_zh": "擦撞（輕微車禍）",
+  "example_ko": "작은 접촉사고가 났어요.",
+  "example_zh": "發生了輕微擦撞。"
+ },
+ {
+  "id": "v_3023",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "경찰차",
+  "pos": "名詞",
+  "hanja": "警察車",
+  "meaning_zh": "警車",
+  "example_ko": "경찰차가 빨리 왔어요.",
+  "example_zh": "警車很快就來了。"
+ },
+ {
+  "id": "v_3024",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "소방차",
+  "pos": "名詞",
+  "hanja": "消防車",
+  "meaning_zh": "消防車",
+  "example_ko": "소방차 소리가 들려요.",
+  "example_zh": "聽到消防車的聲音。"
+ },
+ {
+  "id": "v_3025",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "소방관",
+  "pos": "名詞",
+  "hanja": "消防官",
+  "meaning_zh": "消防員",
+  "example_ko": "소방관이 불을 껐어요.",
+  "example_zh": "消防員把火撲滅了。"
+ },
+ {
+  "id": "v_3026",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "word": "구조하다",
+  "pos": "動詞",
+  "hanja": "救助",
+  "meaning_zh": "救援、救助",
+  "example_ko": "소방관이 아이를 구조했어요.",
+  "example_zh": "消防員救出了孩子。"
+ },
+ {
+  "id": "v_3027",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "생활",
+  "pos": "名詞",
+  "hanja": "生活",
+  "meaning_zh": "生活",
+  "example_ko": "한국 생활에 익숙해졌어요.",
+  "example_zh": "已經習慣在韓國的生活了。"
+ },
+ {
+  "id": "v_3028",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "늦잠",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "睡懶覺、睡過頭",
+  "example_ko": "주말에는 늦잠을 자요.",
+  "example_zh": "週末會睡懶覺。"
+ },
+ {
+  "id": "v_3029",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "밤새다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "熬夜、徹夜",
+  "example_ko": "시험 공부 때문에 밤샜어요.",
+  "example_zh": "為了準備考試熬了一整夜。"
+ },
+ {
+  "id": "v_3030",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "야식",
+  "pos": "名詞",
+  "hanja": "夜食",
+  "meaning_zh": "宵夜",
+  "example_ko": "밤에 야식으로 치킨을 먹었어요.",
+  "example_zh": "晚上吃了炸雞當宵夜。"
+ },
+ {
+  "id": "v_3031",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "과식",
+  "pos": "名詞",
+  "hanja": "過食",
+  "meaning_zh": "吃太多、暴食",
+  "example_ko": "과식하면 배가 아파요.",
+  "example_zh": "吃太多會肚子痛。"
+ },
+ {
+  "id": "v_3032",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "편식",
+  "pos": "名詞",
+  "hanja": "偏食",
+  "meaning_zh": "偏食",
+  "example_ko": "아이가 편식을 해요.",
+  "example_zh": "小孩會偏食。"
+ },
+ {
+  "id": "v_3033",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "다이어트",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "減肥、節食",
+  "example_ko": "다이어트를 시작했어요.",
+  "example_zh": "開始減肥了。"
+ },
+ {
+  "id": "v_3034",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "살",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "肉、贅肉",
+  "example_ko": "요즘 살이 좀 쪘어요.",
+  "example_zh": "最近胖了一點。"
+ },
+ {
+  "id": "v_3035",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "살찌다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "變胖、長肉",
+  "example_ko": "밤에 먹으면 살찌기 쉬워요.",
+  "example_zh": "晚上吃東西容易變胖。"
+ },
+ {
+  "id": "v_3036",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "빠지다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "（體重、毛髮）掉、減少；陷入",
+  "example_ko": "운동해서 살이 빠졌어요.",
+  "example_zh": "運動之後瘦了。"
+ },
+ {
+  "id": "v_3037",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "담배",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "香菸",
+  "example_ko": "아버지가 담배를 끊으셨어요.",
+  "example_zh": "爸爸戒菸了。"
+ },
+ {
+  "id": "v_3038",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "결심하다",
+  "pos": "動詞",
+  "hanja": "決心",
+  "meaning_zh": "下決心",
+  "example_ko": "매일 운동하기로 결심했어요.",
+  "example_zh": "下定決心每天運動。"
+ },
+ {
+  "id": "v_3039",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "작심삼일",
+  "pos": "名詞",
+  "hanja": "作心三日",
+  "meaning_zh": "三分鐘熱度",
+  "example_ko": "제 계획은 늘 작심삼일이에요.",
+  "example_zh": "我的計畫總是三分鐘熱度。"
+ },
+ {
+  "id": "v_3040",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "변화",
+  "pos": "名詞",
+  "hanja": "變化",
+  "meaning_zh": "變化",
+  "example_ko": "생활에 큰 변화가 생겼어요.",
+  "example_zh": "生活有了很大的變化。"
+ },
+ {
+  "id": "v_3041",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "고치다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "改正；修理",
+  "example_ko": "나쁜 습관을 고치고 싶어요.",
+  "example_zh": "想改掉壞習慣。"
+ },
+ {
+  "id": "v_3042",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "버릇",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "（不好的）習慣、毛病",
+  "example_ko": "손톱을 물어뜯는 버릇이 있어요.",
+  "example_zh": "有咬指甲的毛病。"
+ },
+ {
+  "id": "v_3043",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "실천하다",
+  "pos": "動詞",
+  "hanja": "實踐",
+  "meaning_zh": "實踐、付諸行動",
+  "example_ko": "계획을 실천하는 것이 어려워요.",
+  "example_zh": "實踐計畫很難。"
+ },
+ {
+  "id": "v_3044",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "유지하다",
+  "pos": "動詞",
+  "hanja": "維持",
+  "meaning_zh": "維持、保持",
+  "example_ko": "건강을 유지하려고 운동해요.",
+  "example_zh": "為了保持健康而運動。"
+ },
+ {
+  "id": "v_3045",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "포기하다",
+  "pos": "動詞",
+  "hanja": "抛棄",
+  "meaning_zh": "放棄",
+  "example_ko": "힘들어도 포기하지 마세요.",
+  "example_zh": "再辛苦也別放棄。"
+ },
+ {
+  "id": "v_3046",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "중독",
+  "pos": "名詞",
+  "hanja": "中毒",
+  "meaning_zh": "上癮、中毒",
+  "example_ko": "스마트폰 중독이 심해요.",
+  "example_zh": "手機成癮很嚴重。"
+ },
+ {
+  "id": "v_3047",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "관리",
+  "pos": "名詞",
+  "hanja": "管理",
+  "meaning_zh": "管理",
+  "example_ko": "시간 관리를 잘해야 해요.",
+  "example_zh": "要好好管理時間。"
+ },
+ {
+  "id": "v_3048",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "규칙",
+  "pos": "名詞",
+  "hanja": "規則",
+  "meaning_zh": "規則",
+  "example_ko": "우리 집에는 규칙이 있어요.",
+  "example_zh": "我們家有規則。"
+ },
+ {
+  "id": "v_3049",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "일기",
+  "pos": "名詞",
+  "hanja": "日記",
+  "meaning_zh": "日記",
+  "example_ko": "매일 밤 일기를 써요.",
+  "example_zh": "每天晚上寫日記。"
+ },
+ {
+  "id": "v_3050",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "일과",
+  "pos": "名詞",
+  "hanja": "日課",
+  "meaning_zh": "每日作息、日常行程",
+  "example_ko": "저의 하루 일과를 소개할게요.",
+  "example_zh": "介紹一下我一天的作息。"
+ },
+ {
+  "id": "v_3051",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "기상",
+  "pos": "名詞",
+  "hanja": "起床",
+  "meaning_zh": "起床（正式）",
+  "example_ko": "기상 시간은 여섯 시예요.",
+  "example_zh": "起床時間是六點。"
+ },
+ {
+  "id": "v_3052",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "취침",
+  "pos": "名詞",
+  "hanja": "就寢",
+  "meaning_zh": "就寢",
+  "example_ko": "취침 전에 스마트폰을 보지 마세요.",
+  "example_zh": "睡前不要看手機。"
+ },
+ {
+  "id": "v_3053",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "걷기",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "走路、健走（運動）",
+  "example_ko": "걷기는 건강에 좋아요.",
+  "example_zh": "健走對健康很好。"
+ },
+ {
+  "id": "v_3054",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "줄넘기",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "跳繩",
+  "example_ko": "매일 줄넘기를 백 번 해요.",
+  "example_zh": "每天跳繩一百下。"
+ },
+ {
+  "id": "v_3055",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "비만",
+  "pos": "名詞",
+  "hanja": "肥滿",
+  "meaning_zh": "肥胖",
+  "example_ko": "비만은 건강에 나빠요.",
+  "example_zh": "肥胖對健康不好。"
+ },
+ {
+  "id": "v_3056",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "체력",
+  "pos": "名詞",
+  "hanja": "體力",
+  "meaning_zh": "體力",
+  "example_ko": "요즘 체력이 많이 떨어졌어요.",
+  "example_zh": "最近體力差很多。"
+ },
+ {
+  "id": "v_3057",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "피로",
+  "pos": "名詞",
+  "hanja": "疲勞",
+  "meaning_zh": "疲勞",
+  "example_ko": "피로가 쌓였어요.",
+  "example_zh": "累積了疲勞。"
+ },
+ {
+  "id": "v_3058",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "회복하다",
+  "pos": "動詞",
+  "hanja": "回復",
+  "meaning_zh": "恢復",
+  "example_ko": "충분히 자면 피로가 회복돼요.",
+  "example_zh": "睡飽了疲勞就會恢復。"
+ },
+ {
+  "id": "v_3059",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "자기계발",
+  "pos": "名詞",
+  "hanja": "自己啓發",
+  "meaning_zh": "自我成長、自我提升",
+  "example_ko": "퇴근 후에 자기계발을 해요.",
+  "example_zh": "下班後做自我提升。"
+ },
+ {
+  "id": "v_3060",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "금주",
+  "pos": "名詞",
+  "hanja": "禁酒",
+  "meaning_zh": "戒酒、禁酒",
+  "example_ko": "건강을 위해 금주하기로 했어요.",
+  "example_zh": "為了健康決定戒酒。"
+ },
+ {
+  "id": "v_3061",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "체중계",
+  "pos": "名詞",
+  "hanja": "體重計",
+  "meaning_zh": "體重計",
+  "example_ko": "아침마다 체중계에 올라가요.",
+  "example_zh": "每天早上量體重。"
+ },
+ {
+  "id": "v_3062",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "식습관",
+  "pos": "名詞",
+  "hanja": "食習慣",
+  "meaning_zh": "飲食習慣",
+  "example_ko": "건강한 식습관이 중요해요.",
+  "example_zh": "健康的飲食習慣很重要。"
+ },
+ {
+  "id": "v_3063",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "잔소리",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "嘮叨、碎念",
+  "example_ko": "엄마의 잔소리가 듣기 싫어요.",
+  "example_zh": "不想聽媽媽碎念。"
+ },
+ {
+  "id": "v_3064",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "word": "미루다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "拖延、推遲",
+  "example_ko": "숙제를 내일로 미루지 마세요.",
+  "example_zh": "別把作業拖到明天。"
+ },
+ {
+  "id": "v_3065",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "계획",
+  "pos": "名詞",
+  "hanja": "計劃",
+  "meaning_zh": "計畫",
+  "example_ko": "방학 계획을 세웠어요.",
+  "example_zh": "訂了放假計畫。"
+ },
+ {
+  "id": "v_3066",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "목표",
+  "pos": "名詞",
+  "hanja": "目標",
+  "meaning_zh": "目標",
+  "example_ko": "올해 목표는 토픽 삼 급이에요.",
+  "example_zh": "今年的目標是 TOPIK 三級。"
+ },
+ {
+  "id": "v_3067",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "꿈",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "夢想；夢",
+  "example_ko": "제 꿈은 선생님이 되는 거예요.",
+  "example_zh": "我的夢想是成為老師。"
+ },
+ {
+  "id": "v_3068",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "장래",
+  "pos": "名詞",
+  "hanja": "將來",
+  "meaning_zh": "將來",
+  "example_ko": "장래에 뭐가 되고 싶어요?",
+  "example_zh": "將來想做什麼？"
+ },
+ {
+  "id": "v_3069",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "미래",
+  "pos": "名詞",
+  "hanja": "未來",
+  "meaning_zh": "未來",
+  "example_ko": "미래는 아무도 몰라요.",
+  "example_zh": "未來沒有人知道。"
+ },
+ {
+  "id": "v_3070",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "희망",
+  "pos": "名詞",
+  "hanja": "希望",
+  "meaning_zh": "希望",
+  "example_ko": "희망을 잃지 마세요.",
+  "example_zh": "不要失去希望。"
+ },
+ {
+  "id": "v_3071",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "바라다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "希望、盼望",
+  "example_ko": "모두 건강하기를 바라요.",
+  "example_zh": "希望大家都健康。"
+ },
+ {
+  "id": "v_3072",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "결정하다",
+  "pos": "動詞",
+  "hanja": "決定",
+  "meaning_zh": "決定",
+  "example_ko": "유학을 가기로 결정했어요.",
+  "example_zh": "決定去留學。"
+ },
+ {
+  "id": "v_3073",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "선택하다",
+  "pos": "動詞",
+  "hanja": "選擇",
+  "meaning_zh": "選擇",
+  "example_ko": "두 가지 중에서 하나를 선택하세요.",
+  "example_zh": "請在兩個中選一個。"
+ },
+ {
+  "id": "v_3074",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "노력하다",
+  "pos": "動詞",
+  "hanja": "努力",
+  "meaning_zh": "努力",
+  "example_ko": "꿈을 위해 열심히 노력하고 있어요.",
+  "example_zh": "正在為夢想努力。"
+ },
+ {
+  "id": "v_3075",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "성공하다",
+  "pos": "動詞",
+  "hanja": "成功",
+  "meaning_zh": "成功",
+  "example_ko": "그 사업은 크게 성공했어요.",
+  "example_zh": "那個事業大獲成功。"
+ },
+ {
+  "id": "v_3076",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "실패하다",
+  "pos": "動詞",
+  "hanja": "失敗",
+  "meaning_zh": "失敗",
+  "example_ko": "실패해도 다시 하면 돼요.",
+  "example_zh": "失敗了再做一次就好。"
+ },
+ {
+  "id": "v_3077",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "이루다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "實現、達成",
+  "example_ko": "드디어 꿈을 이뤘어요.",
+  "example_zh": "終於實現了夢想。"
+ },
+ {
+  "id": "v_3078",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "기회",
+  "pos": "名詞",
+  "hanja": "機會",
+  "meaning_zh": "機會",
+  "example_ko": "좋은 기회를 놓치지 마세요.",
+  "example_zh": "不要錯過好機會。"
+ },
+ {
+  "id": "v_3079",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "가능성",
+  "pos": "名詞",
+  "hanja": "可能性",
+  "meaning_zh": "可能性",
+  "example_ko": "합격할 가능성이 높아요.",
+  "example_zh": "錄取的可能性很高。"
+ },
+ {
+  "id": "v_3080",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "능력",
+  "pos": "名詞",
+  "hanja": "能力",
+  "meaning_zh": "能力",
+  "example_ko": "그는 외국어 능력이 뛰어나요.",
+  "example_zh": "他外語能力很強。"
+ },
+ {
+  "id": "v_3081",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "경험",
+  "pos": "名詞",
+  "hanja": "經驗",
+  "meaning_zh": "經驗",
+  "example_ko": "좋은 경험이 됐어요.",
+  "example_zh": "成了很好的經驗。"
+ },
+ {
+  "id": "v_3082",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "진로",
+  "pos": "名詞",
+  "hanja": "進路",
+  "meaning_zh": "出路、未來方向",
+  "example_ko": "진로 때문에 고민이에요.",
+  "example_zh": "為未來方向煩惱。"
+ },
+ {
+  "id": "v_3083",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "직장",
+  "pos": "名詞",
+  "hanja": "職場",
+  "meaning_zh": "工作單位、公司",
+  "example_ko": "직장이 집에서 가까워요.",
+  "example_zh": "公司離家很近。"
+ },
+ {
+  "id": "v_3084",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "취업",
+  "pos": "名詞",
+  "hanja": "就業",
+  "meaning_zh": "就業、找到工作",
+  "example_ko": "졸업 후에 취업했어요.",
+  "example_zh": "畢業後找到了工作。"
+ },
+ {
+  "id": "v_3085",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "유학",
+  "pos": "名詞",
+  "hanja": "留學",
+  "meaning_zh": "留學",
+  "example_ko": "한국으로 유학을 가고 싶어요.",
+  "example_zh": "想去韓國留學。"
+ },
+ {
+  "id": "v_3086",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "자격증",
+  "pos": "名詞",
+  "hanja": "資格證",
+  "meaning_zh": "證照",
+  "example_ko": "요리 자격증을 땄어요.",
+  "example_zh": "考到了廚師證照。"
+ },
+ {
+  "id": "v_3087",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "따다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "取得（證照）；摘",
+  "example_ko": "운전면허를 땄어요.",
+  "example_zh": "考到了駕照。"
+ },
+ {
+  "id": "v_3088",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "저축",
+  "pos": "名詞",
+  "hanja": "貯蓄",
+  "meaning_zh": "儲蓄、存款",
+  "example_ko": "월급의 반을 저축해요.",
+  "example_zh": "把一半的薪水存起來。"
+ },
+ {
+  "id": "v_3089",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "열정",
+  "pos": "名詞",
+  "hanja": "熱情",
+  "meaning_zh": "熱情、熱忱",
+  "example_ko": "그 선생님은 열정이 넘쳐요.",
+  "example_zh": "那位老師充滿熱忱。"
+ },
+ {
+  "id": "v_3090",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "용기",
+  "pos": "名詞",
+  "hanja": "勇氣",
+  "meaning_zh": "勇氣",
+  "example_ko": "용기를 내서 말했어요.",
+  "example_zh": "鼓起勇氣說了。"
+ },
+ {
+  "id": "v_3091",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "인생",
+  "pos": "名詞",
+  "hanja": "人生",
+  "meaning_zh": "人生",
+  "example_ko": "인생은 한 번뿐이에요.",
+  "example_zh": "人生只有一次。"
+ },
+ {
+  "id": "v_3092",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "버킷리스트",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "願望清單",
+  "example_ko": "버킷리스트에 오로라 보기가 있어요.",
+  "example_zh": "願望清單裡有看極光。"
+ },
+ {
+  "id": "v_3093",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "세우다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "訂立（計畫）；停（車）；立起",
+  "example_ko": "새해 계획을 세웠어요.",
+  "example_zh": "訂了新年計畫。"
+ },
+ {
+  "id": "v_3094",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "상상하다",
+  "pos": "動詞",
+  "hanja": "想像",
+  "meaning_zh": "想像",
+  "example_ko": "십 년 후의 나를 상상해 봐요.",
+  "example_zh": "想像一下十年後的自己。"
+ },
+ {
+  "id": "v_3095",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "기대하다",
+  "pos": "動詞",
+  "hanja": "期待",
+  "meaning_zh": "期待",
+  "example_ko": "다음 여행을 기대하고 있어요.",
+  "example_zh": "很期待下一次的旅行。"
+ },
+ {
+  "id": "v_3096",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "실망하다",
+  "pos": "動詞",
+  "hanja": "失望",
+  "meaning_zh": "失望",
+  "example_ko": "결과에 실망했어요.",
+  "example_zh": "對結果很失望。"
+ },
+ {
+  "id": "v_3097",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "계획표",
+  "pos": "名詞",
+  "hanja": "計劃表",
+  "meaning_zh": "計畫表",
+  "example_ko": "공부 계획표를 만들었어요.",
+  "example_zh": "做了讀書計畫表。"
+ },
+ {
+  "id": "v_3098",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "꿈꾸다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "夢想、夢見",
+  "example_ko": "세계 여행을 꿈꿔요.",
+  "example_zh": "夢想環遊世界。"
+ },
+ {
+  "id": "v_3099",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "시도하다",
+  "pos": "動詞",
+  "hanja": "試圖",
+  "meaning_zh": "嘗試",
+  "example_ko": "새로운 방법을 시도해 봤어요.",
+  "example_zh": "嘗試了新方法。"
+ },
+ {
+  "id": "v_3100",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "망설이다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "猶豫",
+  "example_ko": "망설이지 말고 해 보세요.",
+  "example_zh": "別猶豫，試試看。"
+ },
+ {
+  "id": "v_3101",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "후회하다",
+  "pos": "動詞",
+  "hanja": "後悔",
+  "meaning_zh": "後悔",
+  "example_ko": "그때 공부를 안 한 것을 후회해요.",
+  "example_zh": "後悔那時候沒有好好讀書。"
+ },
+ {
+  "id": "v_3102",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "word": "달성하다",
+  "pos": "動詞",
+  "hanja": "達成",
+  "meaning_zh": "達成",
+  "example_ko": "목표를 달성했어요.",
+  "example_zh": "達成了目標。"
+ },
+ {
+  "id": "v_3103",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "아주",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "非常、很",
+  "example_ko": "이 영화는 아주 재미있어요.",
+  "example_zh": "這部電影非常有趣。"
+ },
+ {
+  "id": "v_3104",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "매우",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "非常、極（書面）",
+  "example_ko": "오늘은 매우 추운 날씨예요.",
+  "example_zh": "今天天氣非常冷。"
+ },
+ {
+  "id": "v_3105",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "굉장히",
+  "pos": "副詞",
+  "hanja": "宏壯",
+  "meaning_zh": "非常、相當",
+  "example_ko": "그 식당은 굉장히 유명해요.",
+  "example_zh": "那家餐廳相當有名。"
+ },
+ {
+  "id": "v_3106",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "정말",
+  "pos": "副詞",
+  "hanja": "正",
+  "meaning_zh": "真的、實在",
+  "example_ko": "정말 고마워요.",
+  "example_zh": "真的很謝謝你。"
+ },
+ {
+  "id": "v_3107",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "진짜",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "真的（口語）",
+  "example_ko": "진짜 맛있어요!",
+  "example_zh": "真的好好吃！"
+ },
+ {
+  "id": "v_3108",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "참",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "真、實在",
+  "example_ko": "날씨가 참 좋네요.",
+  "example_zh": "天氣真好。"
+ },
+ {
+  "id": "v_3109",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "꽤",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "相當、頗",
+  "example_ko": "한국어를 꽤 잘하시네요.",
+  "example_zh": "你韓文說得相當好呢。"
+ },
+ {
+  "id": "v_3110",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "좀",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "稍微、一點；（請求時）麻煩",
+  "example_ko": "좀 도와주세요.",
+  "example_zh": "請幫我一下。"
+ },
+ {
+  "id": "v_3111",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "약간",
+  "pos": "副詞",
+  "hanja": "若干",
+  "meaning_zh": "稍微、有點",
+  "example_ko": "약간 피곤해요.",
+  "example_zh": "有點累。"
+ },
+ {
+  "id": "v_3112",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "거의",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "幾乎、差不多",
+  "example_ko": "숙제를 거의 다 했어요.",
+  "example_zh": "作業差不多寫完了。"
+ },
+ {
+  "id": "v_3113",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "전혀",
+  "pos": "副詞",
+  "hanja": "全",
+  "meaning_zh": "完全（不）、一點也（不）",
+  "example_ko": "저는 술을 전혀 못 마셔요.",
+  "example_zh": "我完全不能喝酒。"
+ },
+ {
+  "id": "v_3114",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "별로",
+  "pos": "副詞",
+  "hanja": "別",
+  "meaning_zh": "不太、不怎麼（後接否定）",
+  "example_ko": "그 영화는 별로 재미없어요.",
+  "example_zh": "那部電影不怎麼好看。"
+ },
+ {
+  "id": "v_3115",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "완전히",
+  "pos": "副詞",
+  "hanja": "完全",
+  "meaning_zh": "完全地",
+  "example_ko": "감기가 완전히 나았어요.",
+  "example_zh": "感冒完全好了。"
+ },
+ {
+  "id": "v_3116",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "갑자기",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "突然",
+  "example_ko": "갑자기 비가 왔어요.",
+  "example_zh": "突然下雨了。"
+ },
+ {
+  "id": "v_3117",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "드디어",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "終於",
+  "example_ko": "드디어 방학이에요!",
+  "example_zh": "終於放假了！"
+ },
+ {
+  "id": "v_3118",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "결국",
+  "pos": "副詞",
+  "hanja": "結局",
+  "meaning_zh": "結果、最後、終究",
+  "example_ko": "결국 시험에 합격했어요.",
+  "example_zh": "最後考上了。"
+ },
+ {
+  "id": "v_3119",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "마침",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "正好、剛好",
+  "example_ko": "마침 버스가 왔어요.",
+  "example_zh": "公車剛好來了。"
+ },
+ {
+  "id": "v_3120",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "우연히",
+  "pos": "副詞",
+  "hanja": "偶然",
+  "meaning_zh": "偶然、碰巧",
+  "example_ko": "길에서 우연히 친구를 만났어요.",
+  "example_zh": "在路上碰巧遇到朋友。"
+ },
+ {
+  "id": "v_3121",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "일부러",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "故意、特地",
+  "example_ko": "일부러 그런 게 아니에요.",
+  "example_zh": "我不是故意的。"
+ },
+ {
+  "id": "v_3122",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "꼭",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "一定、務必",
+  "example_ko": "내일 꼭 오세요.",
+  "example_zh": "明天一定要來。"
+ },
+ {
+  "id": "v_3123",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "절대",
+  "pos": "副詞",
+  "hanja": "絶對",
+  "meaning_zh": "絕對（後接否定）",
+  "example_ko": "절대 포기하지 마세요.",
+  "example_zh": "絕對不要放棄。"
+ },
+ {
+  "id": "v_3124",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "그냥",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "就那樣、只是、隨便",
+  "example_ko": "그냥 집에 있었어요.",
+  "example_zh": "就只是待在家。"
+ },
+ {
+  "id": "v_3125",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "겨우",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "好不容易、勉強；才（只有）",
+  "example_ko": "겨우 막차를 탔어요.",
+  "example_zh": "好不容易搭上了末班車。"
+ },
+ {
+  "id": "v_3126",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "특히",
+  "pos": "副詞",
+  "hanja": "特",
+  "meaning_zh": "特別是、尤其",
+  "example_ko": "저는 과일, 특히 딸기를 좋아해요.",
+  "example_zh": "我喜歡水果，尤其是草莓。"
+ },
+ {
+  "id": "v_3127",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "주로",
+  "pos": "副詞",
+  "hanja": "主",
+  "meaning_zh": "主要、大多",
+  "example_ko": "주말에는 주로 집에서 쉬어요.",
+  "example_zh": "週末大多在家休息。"
+ },
+ {
+  "id": "v_3128",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "대부분",
+  "pos": "名詞／副詞",
+  "hanja": "大部分",
+  "meaning_zh": "大部分",
+  "example_ko": "학생들 대부분이 찬성했어요.",
+  "example_zh": "大部分的學生都贊成。"
+ },
+ {
+  "id": "v_3129",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "모두",
+  "pos": "名詞／副詞",
+  "hanja": null,
+  "meaning_zh": "全部、大家",
+  "example_ko": "모두 모였어요.",
+  "example_zh": "大家都到齊了。"
+ },
+ {
+  "id": "v_3130",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "서로",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "互相、彼此",
+  "example_ko": "서로 도와요.",
+  "example_zh": "互相幫忙。"
+ },
+ {
+  "id": "v_3131",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "그러나",
+  "pos": "連接詞",
+  "hanja": null,
+  "meaning_zh": "然而、但是（書面）",
+  "example_ko": "열심히 했다. 그러나 결과는 좋지 않았다.",
+  "example_zh": "努力了。然而結果並不好。"
+ },
+ {
+  "id": "v_3132",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "그러므로",
+  "pos": "連接詞",
+  "hanja": null,
+  "meaning_zh": "所以、因此（論述）",
+  "example_ko": "운동은 건강에 좋다. 그러므로 매일 해야 한다.",
+  "example_zh": "運動對健康有益。所以每天都要做。"
+ },
+ {
+  "id": "v_3133",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "따라서",
+  "pos": "連接詞",
+  "hanja": null,
+  "meaning_zh": "因此、因而（書面）",
+  "example_ko": "비가 많이 왔다. 따라서 행사가 취소되었다.",
+  "example_zh": "下了很多雨。因此活動取消了。"
+ },
+ {
+  "id": "v_3134",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "왜냐하면",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "因為（後接 -기 때문이다）",
+  "example_ko": "오늘은 못 가요. 왜냐하면 일이 있기 때문이에요.",
+  "example_zh": "今天不能去。因為有事。"
+ },
+ {
+  "id": "v_3135",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "게다가",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "而且、再加上",
+  "example_ko": "비가 오고 게다가 바람도 불어요.",
+  "example_zh": "下雨，而且還颳風。"
+ },
+ {
+  "id": "v_3136",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "그러면",
+  "pos": "連接詞",
+  "hanja": null,
+  "meaning_zh": "那麼（的話）、這樣的話",
+  "example_ko": "그러면 내일 다시 올게요.",
+  "example_zh": "那麼我明天再來。"
+ },
+ {
+  "id": "v_3137",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "그렇지만",
+  "pos": "連接詞",
+  "hanja": null,
+  "meaning_zh": "但是、可是",
+  "example_ko": "피곤해요. 그렇지만 숙제를 해야 해요.",
+  "example_zh": "很累。可是還得寫作業。"
+ },
+ {
+  "id": "v_3138",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "아무리",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "無論怎麼、再怎麼（後接 -아/어도）",
+  "example_ko": "아무리 바빠도 밥은 먹어야 해요.",
+  "example_zh": "再怎麼忙也要吃飯。"
+ },
+ {
+  "id": "v_3139",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "어쨌든",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "總之、不管怎樣",
+  "example_ko": "어쨌든 잘 끝났어요.",
+  "example_zh": "總之順利結束了。"
+ },
+ {
+  "id": "v_3140",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "word": "가장",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "最",
+  "example_ko": "가장 좋아하는 음식이 뭐예요?",
+  "example_zh": "最喜歡的食物是什麼？"
  }
 ];
 
@@ -22188,9 +24278,19 @@ const READ_ARTICLES = [
     "zh": "真的很謝謝您，您人真好！",
     "target_words": [
      {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
+     },
+     {
       "surface": "감사합니다",
       "lemma": "감사하다",
       "vocab_id": "v_1003"
+     },
+     {
+      "surface": "아주",
+      "lemma": "아주",
+      "vocab_id": "v_3103"
      },
      {
       "surface": "친절하세요",
@@ -22838,6 +24938,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_1419"
      },
      {
+      "surface": "아주",
+      "lemma": "아주",
+      "vocab_id": "v_3103"
+     },
+     {
       "surface": "싱싱하고",
       "lemma": "싱싱하다",
       "vocab_id": "new_02"
@@ -22955,6 +25060,11 @@ const READ_ARTICLES = [
       "surface": "있어서",
       "lemma": "있다",
       "vocab_id": "v_1062"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
      },
      {
       "surface": "맛있었어요",
@@ -23101,6 +25211,11 @@ const READ_ARTICLES = [
     "ko": "좀 비싸요. 깎아 주세요.",
     "zh": "有點貴，算便宜一點吧。",
     "target_words": [
+     {
+      "surface": "좀",
+      "lemma": "좀",
+      "vocab_id": "v_3110"
+     },
      {
       "surface": "비싸요",
       "lemma": "비싸다",
@@ -23604,6 +25719,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_1512"
      },
      {
+      "surface": "좀",
+      "lemma": "좀",
+      "vocab_id": "v_3110"
+     },
+     {
       "surface": "밝아요",
       "lemma": "밝다",
       "vocab_id": "v_1539"
@@ -23935,6 +26055,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_1547"
      },
      {
+      "surface": "아주",
+      "lemma": "아주",
+      "vocab_id": "v_3103"
+     },
+     {
       "surface": "더워요",
       "lemma": "덥다",
       "vocab_id": "v_1563"
@@ -24008,6 +26133,11 @@ const READ_ARTICLES = [
       "surface": "겨울은",
       "lemma": "겨울",
       "vocab_id": "v_1549"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
      },
      {
       "surface": "추워요",
@@ -24415,6 +26545,11 @@ const READ_ARTICLES = [
       "surface": "운동을",
       "lemma": "운동",
       "vocab_id": "v_1613"
+     },
+     {
+      "surface": "아주",
+      "lemma": "아주",
+      "vocab_id": "v_3103"
      },
      {
       "surface": "좋아해요",
@@ -25042,6 +27177,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_1841"
      },
      {
+      "surface": "좀",
+      "lemma": "좀",
+      "vocab_id": "v_3110"
+     },
+     {
       "surface": "심심해요",
       "lemma": "심심하다",
       "vocab_id": "v_1691"
@@ -25666,6 +27806,11 @@ const READ_ARTICLES = [
       "surface": "바빴지만",
       "lemma": "바쁘다",
       "vocab_id": "v_1690"
+     },
+     {
+      "surface": "아주",
+      "lemma": "아주",
+      "vocab_id": "v_3103"
      },
      {
       "surface": "즐거운",
@@ -26367,6 +28512,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_2035"
      },
      {
+      "surface": "그냥",
+      "lemma": "그냥",
+      "vocab_id": "v_3124"
+     },
+     {
       "surface": "감기예요",
       "lemma": "감기",
       "vocab_id": "v_2012"
@@ -27018,6 +29168,11 @@ const READ_ARTICLES = [
     "zh": "有點急，請幫我用航空寄。",
     "target_words": [
      {
+      "surface": "좀",
+      "lemma": "좀",
+      "vocab_id": "v_3110"
+     },
+     {
       "surface": "급하니까",
       "lemma": "급하다",
       "vocab_id": "new_01"
@@ -27416,6 +29571,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_1662"
      },
      {
+      "surface": "좀",
+      "lemma": "좀",
+      "vocab_id": "v_3110"
+     },
+     {
       "surface": "조이는",
       "lemma": "조이다",
       "vocab_id": "v_2194"
@@ -27756,6 +29916,11 @@ const READ_ARTICLES = [
       "surface": "전망이",
       "lemma": "전망",
       "vocab_id": "v_2252"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
      },
      {
       "surface": "훌륭했어요",
@@ -29124,6 +31289,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_1035"
      },
      {
+      "surface": "아주",
+      "lemma": "아주",
+      "vocab_id": "v_3103"
+     },
+     {
       "surface": "좋아했어요",
       "lemma": "좋아하다",
       "vocab_id": "v_1602"
@@ -29615,6 +31785,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_2530"
      },
      {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
+     },
+     {
       "surface": "좋으시네요",
       "lemma": "좋다",
       "vocab_id": "v_1783"
@@ -29963,6 +32138,11 @@ const READ_ARTICLES = [
       "surface": "단점이",
       "lemma": "단점",
       "vocab_id": "v_2560"
+     },
+     {
+      "surface": "서로",
+      "lemma": "서로",
+      "vocab_id": "v_3130"
      },
      {
       "surface": "달라서",
@@ -31024,6 +33204,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_1015"
      },
      {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
+     },
+     {
       "surface": "뿌듯했어요",
       "lemma": "뿌듯하다",
       "vocab_id": "new_02"
@@ -31246,6 +33431,11 @@ const READ_ARTICLES = [
       "surface": "맛집도",
       "lemma": "맛집",
       "vocab_id": "v_2750"
+     },
+     {
+      "surface": "꼭",
+      "lemma": "꼭",
+      "vocab_id": "v_3122"
      },
      {
       "surface": "가",
@@ -31556,6 +33746,11 @@ const READ_ARTICLES = [
       "surface": "노을이",
       "lemma": "노을",
       "vocab_id": "v_2789"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
      },
      {
       "surface": "아름다웠어요",
@@ -31942,6 +34137,11 @@ const READ_ARTICLES = [
       "vocab_id": "v_2873"
      },
      {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
+     },
+     {
       "surface": "인상적이었어요",
       "lemma": "인상적",
       "vocab_id": "v_2874"
@@ -32020,6 +34220,11 @@ const READ_ARTICLES = [
       "surface": "울었어요",
       "lemma": "울다",
       "vocab_id": "v_1696"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
      },
      {
       "surface": "감동적이었어요",
@@ -32188,6 +34393,11 @@ const READ_ARTICLES = [
       "surface": "몰라",
       "lemma": "모르다",
       "vocab_id": "v_1162"
+     },
+     {
+      "surface": "좀",
+      "lemma": "좀",
+      "vocab_id": "v_3110"
      },
      {
       "surface": "도와줘",
@@ -32626,6 +34836,1266 @@ const READ_ARTICLES = [
     "explanation": "表示某件事正在進行：올리는 중이에요（正在上傳）、회의하는 중이에요（正在開會）。不管有沒有收音都接 -는 중이다；「名詞＋하다」可以直接說 名詞 + 중이다（회의 중이에요、통화 중이에요）。比 -고 있다 更強調「此刻正忙著這件事」。",
     "extra_example_ko": "지금 숙제하는 중이니까 나중에 전화할게요.",
     "extra_example_zh": "我現在正在寫作業，等一下再打給你。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_226",
+  "level": 2,
+  "topic": "氣候變化與季節災害",
+  "title_ko": "장마 소식",
+  "title_zh": "梅雨消息",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": "기자",
+    "ko": "기상청에 따르면 내일부터 장마가 시작되겠습니다.",
+    "zh": "根據氣象局表示，明天起將進入梅雨季。",
+    "target_words": [
+     {
+      "surface": "기상청에",
+      "lemma": "기상청",
+      "vocab_id": "v_2980"
+     },
+     {
+      "surface": "따르면",
+      "lemma": "따르다",
+      "vocab_id": "new_01"
+     },
+     {
+      "surface": "내일부터",
+      "lemma": "내일",
+      "vocab_id": "v_1818"
+     },
+     {
+      "surface": "장마가",
+      "lemma": "장마",
+      "vocab_id": "v_2958"
+     }
+    ],
+    "grammar_ids": [
+     "g_251"
+    ]
+   },
+   {
+    "sentence_index": 2,
+    "speaker": "기자",
+    "ko": "남부 지방에는 많은 비가 쏟아지겠고 습도도 높겠습니다.",
+    "zh": "南部地區將會降下大雨，濕度也會偏高。",
+    "target_words": [
+     {
+      "surface": "많은",
+      "lemma": "많다",
+      "vocab_id": "v_1785"
+     },
+     {
+      "surface": "비가",
+      "lemma": "비",
+      "vocab_id": "v_1551"
+     },
+     {
+      "surface": "쏟아지겠고",
+      "lemma": "쏟아지다",
+      "vocab_id": "v_2986"
+     },
+     {
+      "surface": "습도도",
+      "lemma": "습도",
+      "vocab_id": "v_2954"
+     },
+     {
+      "surface": "높겠습니다",
+      "lemma": "높다",
+      "vocab_id": "v_1535"
+     }
+    ],
+    "grammar_ids": [
+     "g_251"
+    ]
+   },
+   {
+    "sentence_index": 3,
+    "speaker": "기자",
+    "ko": "또 이번 주말에는 태풍이 올라올 가능성이 있습니다.",
+    "zh": "另外，這個週末颱風有北上的可能。",
+    "target_words": [
+     {
+      "surface": "또",
+      "lemma": "또",
+      "vocab_id": "v_1844"
+     },
+     {
+      "surface": "이번",
+      "lemma": "이번",
+      "vocab_id": "v_1829"
+     },
+     {
+      "surface": "주말에는",
+      "lemma": "주말",
+      "vocab_id": "v_1095"
+     },
+     {
+      "surface": "태풍이",
+      "lemma": "태풍",
+      "vocab_id": "v_2957"
+     },
+     {
+      "surface": "가능성이",
+      "lemma": "가능성",
+      "vocab_id": "v_3079"
+     },
+     {
+      "surface": "있습니다",
+      "lemma": "있다",
+      "vocab_id": "v_1062"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": "기자",
+    "ko": "홍수 피해가 없도록 미리 준비하시기 바랍니다.",
+    "zh": "請事先做好準備，以免發生淹水災情。",
+    "target_words": [
+     {
+      "surface": "홍수",
+      "lemma": "홍수",
+      "vocab_id": "v_2959"
+     },
+     {
+      "surface": "피해가",
+      "lemma": "피해",
+      "vocab_id": "v_2972"
+     },
+     {
+      "surface": "미리",
+      "lemma": "미리",
+      "vocab_id": "v_1748"
+     },
+     {
+      "surface": "준비하시기",
+      "lemma": "준비하다",
+      "vocab_id": "v_2500"
+     },
+     {
+      "surface": "바랍니다",
+      "lemma": "바라다",
+      "vocab_id": "v_3071"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 5,
+    "speaker": "A",
+    "ko": "내일은 우산을 꼭 챙겨야 할 것 같아요.",
+    "zh": "明天好像一定要帶傘。",
+    "target_words": [
+     {
+      "surface": "내일은",
+      "lemma": "내일",
+      "vocab_id": "v_1818"
+     },
+     {
+      "surface": "우산을",
+      "lemma": "우산",
+      "vocab_id": "v_1566"
+     },
+     {
+      "surface": "꼭",
+      "lemma": "꼭",
+      "vocab_id": "v_3122"
+     },
+     {
+      "surface": "챙겨야",
+      "lemma": "챙기다",
+      "vocab_id": "v_2073"
+     }
+    ],
+    "grammar_ids": [
+     "g_252"
+    ]
+   },
+   {
+    "sentence_index": 6,
+    "speaker": "B",
+    "ko": "네, 요즘 날씨가 무덥고 습해서 견디기 힘들어요.",
+    "zh": "對啊，最近天氣又悶又濕，好難熬。",
+    "target_words": [
+     {
+      "surface": "네",
+      "lemma": "네",
+      "vocab_id": "v_1007"
+     },
+     {
+      "surface": "요즘",
+      "lemma": "요즘",
+      "vocab_id": "v_1833"
+     },
+     {
+      "surface": "날씨가",
+      "lemma": "날씨",
+      "vocab_id": "v_1550"
+     },
+     {
+      "surface": "무덥고",
+      "lemma": "무덥다",
+      "vocab_id": "v_2976"
+     },
+     {
+      "surface": "습해서",
+      "lemma": "습하다",
+      "vocab_id": "v_2975"
+     },
+     {
+      "surface": "견디기",
+      "lemma": "견디다",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "힘들어요",
+      "lemma": "힘들다",
+      "vocab_id": "v_1689"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 3,
+    "word": "따르다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "依照、跟隨（-에 따르면：根據…）"
+   },
+   {
+    "id": "new_02",
+    "level": 3,
+    "word": "견디다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "忍受、撐過"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_251",
+    "pattern": "動詞／形容詞語幹 + -겠습니다（推測、預告）",
+    "meaning": "將會…（正式的預測）",
+    "explanation": "-겠- 表示說話者的推測或預告，天氣預報、新聞、廣播很常用正式的 -겠습니다：비가 오겠습니다（將會下雨）、기온이 높겠습니다（氣溫將偏高）。不管有沒有收音都接 -겠-。日常會話用 -겠어요（맛있겠어요：看起來會很好吃）。",
+    "extra_example_ko": "내일은 전국에 눈이 내리겠습니다.",
+    "extra_example_zh": "明天全國各地將會下雪。"
+   },
+   {
+    "grammar_id": "g_252",
+    "pattern": "動詞語幹 + -(으)ㄹ 것 같다",
+    "meaning": "好像會…、大概會…（推測未來）",
+    "explanation": "根據情況推測還沒發生的事：비가 올 것 같아요（好像會下雨）、챙겨야 할 것 같아요（好像得帶）。沒有收音接 -ㄹ 것 같다，有收音接 -을 것 같다。和現在的推測 -는 것 같다（好像正在…）比較：비가 오는 것 같아요＝好像在下雨。",
+    "extra_example_ko": "오늘 밤에 눈이 올 것 같아요.",
+    "extra_example_zh": "今晚好像會下雪。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_227",
+  "level": 2,
+  "topic": "交通安全與突發狀況",
+  "title_ko": "큰일 날 뻔했어요",
+  "title_zh": "差點出大事",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": null,
+    "ko": "어제 퇴근길에 큰일 날 뻔했어요.",
+    "zh": "昨天下班路上差點出大事。",
+    "target_words": [
+     {
+      "surface": "어제",
+      "lemma": "어제",
+      "vocab_id": "v_1819"
+     },
+     {
+      "surface": "큰일",
+      "lemma": "큰일",
+      "vocab_id": "new_01"
+     }
+    ],
+    "grammar_ids": [
+     "g_253"
+    ]
+   },
+   {
+    "sentence_index": 2,
+    "speaker": null,
+    "ko": "횡단보도를 건너는데 신호를 무시한 차가 갑자기 달려왔어요.",
+    "zh": "我在過斑馬線的時候，一輛無視號誌的車突然衝了過來。",
+    "target_words": [
+     {
+      "surface": "횡단보도를",
+      "lemma": "횡단보도",
+      "vocab_id": "v_2990"
+     },
+     {
+      "surface": "건너는데",
+      "lemma": "건너다",
+      "vocab_id": "v_1290"
+     },
+     {
+      "surface": "신호를",
+      "lemma": "신호",
+      "vocab_id": "v_2991"
+     },
+     {
+      "surface": "무시한",
+      "lemma": "무시하다",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "차가",
+      "lemma": "차",
+      "vocab_id": "v_1249"
+     },
+     {
+      "surface": "갑자기",
+      "lemma": "갑자기",
+      "vocab_id": "v_3116"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 3,
+    "speaker": null,
+    "ko": "다행히 운전자가 브레이크를 밟아서 사고는 나지 않았어요.",
+    "zh": "幸好駕駛踩了煞車，沒有發生事故。",
+    "target_words": [
+     {
+      "surface": "다행히",
+      "lemma": "다행히",
+      "vocab_id": "new_03"
+     },
+     {
+      "surface": "운전자가",
+      "lemma": "운전자",
+      "vocab_id": "v_3017"
+     },
+     {
+      "surface": "사고는",
+      "lemma": "사고",
+      "vocab_id": "v_2996"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": null,
+    "ko": "너무 놀라서 휴대폰을 떨어뜨려 버렸어요.",
+    "zh": "我嚇了一大跳，手機都掉了。",
+    "target_words": [
+     {
+      "surface": "너무",
+      "lemma": "너무",
+      "vocab_id": "v_1403"
+     },
+     {
+      "surface": "놀라서",
+      "lemma": "놀라다",
+      "vocab_id": "v_1695"
+     },
+     {
+      "surface": "휴대폰을",
+      "lemma": "휴대폰",
+      "vocab_id": "v_1717"
+     }
+    ],
+    "grammar_ids": [
+     "g_254"
+    ]
+   },
+   {
+    "sentence_index": 5,
+    "speaker": null,
+    "ko": "액정이 깨졌지만 다치지 않아서 정말 다행이에요.",
+    "zh": "雖然螢幕破了，但沒受傷，真是萬幸。",
+    "target_words": [
+     {
+      "surface": "액정이",
+      "lemma": "액정",
+      "vocab_id": "v_2902"
+     },
+     {
+      "surface": "깨졌지만",
+      "lemma": "깨지다",
+      "vocab_id": "v_2131"
+     },
+     {
+      "surface": "다치지",
+      "lemma": "다치다",
+      "vocab_id": "v_2022"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 6,
+    "speaker": null,
+    "ko": "앞으로 길을 건널 때는 신호등만 믿지 말고 좌우를 잘 확인해야겠어요.",
+    "zh": "以後過馬路時，不能只相信紅綠燈，要好好看左右兩邊才行。",
+    "target_words": [
+     {
+      "surface": "길을",
+      "lemma": "길",
+      "vocab_id": "v_1263"
+     },
+     {
+      "surface": "건널",
+      "lemma": "건너다",
+      "vocab_id": "v_1290"
+     },
+     {
+      "surface": "신호등만",
+      "lemma": "신호등",
+      "vocab_id": "v_2989"
+     },
+     {
+      "surface": "믿지",
+      "lemma": "믿다",
+      "vocab_id": "v_2596"
+     },
+     {
+      "surface": "확인해야겠어요",
+      "lemma": "확인하다",
+      "vocab_id": "v_2105"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 3,
+    "word": "큰일",
+    "pos": "名詞",
+    "hanja": null,
+    "meaning_zh": "大事、大麻煩（큰일 나다：出大事）"
+   },
+   {
+    "id": "new_02",
+    "level": 3,
+    "word": "무시하다",
+    "pos": "動詞",
+    "hanja": "無視",
+    "meaning_zh": "無視、忽視、瞧不起"
+   },
+   {
+    "id": "new_03",
+    "level": 3,
+    "word": "다행히",
+    "pos": "副詞",
+    "hanja": "多幸",
+    "meaning_zh": "幸好、幸虧"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_253",
+    "pattern": "動詞語幹 + -(으)ㄹ 뻔하다",
+    "meaning": "差點…（結果沒有發生）",
+    "explanation": "表示某件事差一點就發生，但最後沒有發生，通常用過去式 -(으)ㄹ 뻔했어요：큰일 날 뻔했어요（差點出大事）、넘어질 뻔했어요（差點跌倒）。沒有收音接 -ㄹ 뻔하다，有收音接 -을 뻔하다。",
+    "extra_example_ko": "늦잠을 자서 비행기를 놓칠 뻔했어요.",
+    "extra_example_zh": "睡過頭，差點沒趕上飛機。"
+   },
+   {
+    "grammar_id": "g_254",
+    "pattern": "動詞語幹 + -아/어 버리다",
+    "meaning": "（完全）…掉了、竟然…了",
+    "explanation": "強調動作徹底完成，常帶有「遺憾、不小心」或「終於擺脫」的感覺：떨어뜨려 버렸어요（不小心摔掉了）、다 먹어 버렸어요（全吃光了）。接法和 -아요/어요 一樣。",
+    "extra_example_ko": "친구가 제 케이크를 다 먹어 버렸어요.",
+    "extra_example_zh": "朋友把我的蛋糕全吃光了。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_228",
+  "level": 2,
+  "topic": "個人習慣與生活改變",
+  "title_ko": "생활 습관 바꾸기",
+  "title_zh": "改變生活習慣",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": null,
+    "ko": "저는 밤새서 드라마를 보는 버릇이 있었어요.",
+    "zh": "我以前有熬夜追劇的壞習慣。",
+    "target_words": [
+     {
+      "surface": "저는",
+      "lemma": "저",
+      "vocab_id": "v_1010"
+     },
+     {
+      "surface": "밤새서",
+      "lemma": "밤새다",
+      "vocab_id": "v_3029"
+     },
+     {
+      "surface": "드라마를",
+      "lemma": "드라마",
+      "vocab_id": "v_1594"
+     },
+     {
+      "surface": "보는",
+      "lemma": "보다",
+      "vocab_id": "v_1753"
+     },
+     {
+      "surface": "버릇이",
+      "lemma": "버릇",
+      "vocab_id": "v_3042"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 2,
+    "speaker": null,
+    "ko": "그래서 늦잠을 자고 아침을 거르기 쉬웠어요.",
+    "zh": "所以常常睡過頭，很容易不吃早餐。",
+    "target_words": [
+     {
+      "surface": "그래서",
+      "lemma": "그래서",
+      "vocab_id": "v_1840"
+     },
+     {
+      "surface": "늦잠을",
+      "lemma": "늦잠",
+      "vocab_id": "v_3028"
+     },
+     {
+      "surface": "자고",
+      "lemma": "자다",
+      "vocab_id": "v_1126"
+     },
+     {
+      "surface": "아침을",
+      "lemma": "아침",
+      "vocab_id": "v_1118"
+     },
+     {
+      "surface": "거르기",
+      "lemma": "거르다",
+      "vocab_id": "new_01"
+     }
+    ],
+    "grammar_ids": [
+     "g_255"
+    ]
+   },
+   {
+    "sentence_index": 3,
+    "speaker": null,
+    "ko": "야식도 자주 먹어서 살이 많이 쪘어요.",
+    "zh": "也常吃宵夜，所以胖了很多。",
+    "target_words": [
+     {
+      "surface": "야식도",
+      "lemma": "야식",
+      "vocab_id": "v_3030"
+     },
+     {
+      "surface": "자주",
+      "lemma": "자주",
+      "vocab_id": "v_1611"
+     },
+     {
+      "surface": "먹어서",
+      "lemma": "먹다",
+      "vocab_id": "v_1749"
+     },
+     {
+      "surface": "살이",
+      "lemma": "살",
+      "vocab_id": "v_3034"
+     },
+     {
+      "surface": "많이",
+      "lemma": "많이",
+      "vocab_id": "v_1386"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": null,
+    "ko": "그래서 올해는 생활 습관을 바꾸기로 결심했어요.",
+    "zh": "所以今年下定決心要改變生活習慣。",
+    "target_words": [
+     {
+      "surface": "그래서",
+      "lemma": "그래서",
+      "vocab_id": "v_1840"
+     },
+     {
+      "surface": "올해는",
+      "lemma": "올해",
+      "vocab_id": "v_1831"
+     },
+     {
+      "surface": "생활",
+      "lemma": "생활",
+      "vocab_id": "v_3027"
+     },
+     {
+      "surface": "습관을",
+      "lemma": "습관",
+      "vocab_id": "v_2062"
+     },
+     {
+      "surface": "바꾸기로",
+      "lemma": "바꾸다",
+      "vocab_id": "v_1730"
+     },
+     {
+      "surface": "결심했어요",
+      "lemma": "결심하다",
+      "vocab_id": "v_3038"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 5,
+    "speaker": null,
+    "ko": "스마트폰은 침대에서 보지 말고 열한 시 전에 자기로 했어요.",
+    "zh": "決定不在床上看手機，十一點前就睡覺。",
+    "target_words": [
+     {
+      "surface": "스마트폰은",
+      "lemma": "스마트폰",
+      "vocab_id": "v_2875"
+     },
+     {
+      "surface": "침대에서",
+      "lemma": "침대",
+      "vocab_id": "v_1186"
+     },
+     {
+      "surface": "보지",
+      "lemma": "보다",
+      "vocab_id": "v_1753"
+     },
+     {
+      "surface": "열",
+      "lemma": "열",
+      "vocab_id": "v_1112"
+     },
+     {
+      "surface": "한",
+      "lemma": "하나",
+      "vocab_id": "v_1103"
+     },
+     {
+      "surface": "시",
+      "lemma": "시",
+      "vocab_id": "v_1114"
+     },
+     {
+      "surface": "전에",
+      "lemma": "전",
+      "vocab_id": "v_1846"
+     },
+     {
+      "surface": "자기로",
+      "lemma": "자다",
+      "vocab_id": "v_1126"
+     }
+    ],
+    "grammar_ids": [
+     "g_256"
+    ]
+   },
+   {
+    "sentence_index": 6,
+    "speaker": null,
+    "ko": "작심삼일이 되지 않도록 꾸준히 실천했는데, 어느새 한 달이 지났어요.",
+    "zh": "為了不要三分鐘熱度，我持續實踐，不知不覺已經過了一個月。",
+    "target_words": [
+     {
+      "surface": "작심삼일이",
+      "lemma": "작심삼일",
+      "vocab_id": "v_3039"
+     },
+     {
+      "surface": "되지",
+      "lemma": "되다",
+      "vocab_id": "v_1743"
+     },
+     {
+      "surface": "꾸준히",
+      "lemma": "꾸준히",
+      "vocab_id": "v_2715"
+     },
+     {
+      "surface": "실천했는데",
+      "lemma": "실천하다",
+      "vocab_id": "v_3043"
+     },
+     {
+      "surface": "어느새",
+      "lemma": "어느새",
+      "vocab_id": "new_02"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 3,
+    "word": "거르다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "（餐）不吃、略過；過濾"
+   },
+   {
+    "id": "new_02",
+    "level": 3,
+    "word": "어느새",
+    "pos": "副詞",
+    "hanja": null,
+    "meaning_zh": "不知不覺、轉眼間"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_255",
+    "pattern": "動詞語幹 + -기(가) 쉽다／어렵다",
+    "meaning": "容易…／很難…",
+    "explanation": "說做某件事容易或困難，也常表示「很容易變成…」：아침을 거르기 쉬워요（很容易不吃早餐）、밤에 먹으면 살찌기 쉬워요（晚上吃容易胖）。不管有沒有收音都接 -기，가 可以省略。也可以接 좋다、싫다、편하다：먹기 좋다（好入口）。",
+    "extra_example_ko": "이 책은 글씨가 커서 읽기 쉬워요.",
+    "extra_example_zh": "這本書字很大，很好讀。"
+   },
+   {
+    "grammar_id": "g_256",
+    "pattern": "動詞語幹 + -지 말고",
+    "meaning": "不要…而（要）…",
+    "explanation": "-지 말다（不要）連接下一個動作，表示「別做 A，改做 B」：침대에서 보지 말고 자세요（不要在床上看，去睡覺）。不管有沒有收音都接 -지 말고。後面常接命令、提議或決定。",
+    "extra_example_ko": "택시 타지 말고 지하철을 타세요.",
+    "extra_example_zh": "別搭計程車，搭地鐵吧。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_229",
+  "level": 2,
+  "topic": "計畫安排與未來夢想",
+  "title_ko": "나의 꿈",
+  "title_zh": "我的夢想",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": "A",
+    "ko": "졸업하고 나서 뭘 하고 싶어요?",
+    "zh": "畢業以後想做什麼？",
+    "target_words": [
+     {
+      "surface": "졸업",
+      "lemma": "졸업",
+      "vocab_id": "v_2669"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 2,
+    "speaker": "B",
+    "ko": "제 꿈은 한국 회사에 취업하는 거예요.",
+    "zh": "我的夢想是在韓國公司工作。",
+    "target_words": [
+     {
+      "surface": "제",
+      "lemma": "저",
+      "vocab_id": "v_1010"
+     },
+     {
+      "surface": "꿈은",
+      "lemma": "꿈",
+      "vocab_id": "v_3067"
+     },
+     {
+      "surface": "한국",
+      "lemma": "한국",
+      "vocab_id": "v_1018"
+     },
+     {
+      "surface": "회사에",
+      "lemma": "회사",
+      "vocab_id": "v_1033"
+     },
+     {
+      "surface": "취업",
+      "lemma": "취업",
+      "vocab_id": "v_3084"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 3,
+    "speaker": "B",
+    "ko": "그래서 요즘 한국어 자격증을 따기 위해서 노력하고 있어요.",
+    "zh": "所以最近正在為了考韓文證照而努力。",
+    "target_words": [
+     {
+      "surface": "그래서",
+      "lemma": "그래서",
+      "vocab_id": "v_1840"
+     },
+     {
+      "surface": "요즘",
+      "lemma": "요즘",
+      "vocab_id": "v_1833"
+     },
+     {
+      "surface": "한국어",
+      "lemma": "한국어",
+      "vocab_id": "v_1165"
+     },
+     {
+      "surface": "자격증을",
+      "lemma": "자격증",
+      "vocab_id": "v_3086"
+     },
+     {
+      "surface": "따기",
+      "lemma": "따다",
+      "vocab_id": "v_3087"
+     },
+     {
+      "surface": "노력하고",
+      "lemma": "노력하다",
+      "vocab_id": "v_3074"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": "A",
+    "ko": "멋있네요. 그 꿈이 꼭 이루어지면 좋겠어요.",
+    "zh": "好棒。希望那個夢想一定能實現。",
+    "target_words": [
+     {
+      "surface": "꿈이",
+      "lemma": "꿈",
+      "vocab_id": "v_3067"
+     },
+     {
+      "surface": "꼭",
+      "lemma": "꼭",
+      "vocab_id": "v_3122"
+     }
+    ],
+    "grammar_ids": [
+     "g_257"
+    ]
+   },
+   {
+    "sentence_index": 5,
+    "speaker": "B",
+    "ko": "고마워요. 실패할까 봐 걱정될 때도 있지만 이 기회를 놓치고 싶지 않아요.",
+    "zh": "謝謝。雖然有時候擔心會失敗，但我不想錯過這個機會。",
+    "target_words": [
+     {
+      "surface": "고마워요",
+      "lemma": "고맙다",
+      "vocab_id": "v_1004"
+     },
+     {
+      "surface": "실패할까",
+      "lemma": "실패하다",
+      "vocab_id": "v_3076"
+     },
+     {
+      "surface": "걱정될",
+      "lemma": "걱정되다",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "기회를",
+      "lemma": "기회",
+      "vocab_id": "v_3078"
+     },
+     {
+      "surface": "놓치고",
+      "lemma": "놓치다",
+      "vocab_id": "v_2339"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 6,
+    "speaker": "A",
+    "ko": "열정이 많으니까 분명히 성공할 거예요. 꿈을 이루기를 바라요!",
+    "zh": "你這麼有熱忱，一定會成功的。祝你實現夢想！",
+    "target_words": [
+     {
+      "surface": "열정이",
+      "lemma": "열정",
+      "vocab_id": "v_3089"
+     },
+     {
+      "surface": "많으니까",
+      "lemma": "많다",
+      "vocab_id": "v_1785"
+     },
+     {
+      "surface": "분명히",
+      "lemma": "분명히",
+      "vocab_id": "new_01"
+     },
+     {
+      "surface": "성공할",
+      "lemma": "성공하다",
+      "vocab_id": "v_3075"
+     },
+     {
+      "surface": "꿈을",
+      "lemma": "꿈",
+      "vocab_id": "v_3067"
+     },
+     {
+      "surface": "이루기를",
+      "lemma": "이루다",
+      "vocab_id": "v_3077"
+     },
+     {
+      "surface": "바라요",
+      "lemma": "바라다",
+      "vocab_id": "v_3071"
+     }
+    ],
+    "grammar_ids": [
+     "g_258"
+    ]
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 3,
+    "word": "분명히",
+    "pos": "副詞",
+    "hanja": "分明",
+    "meaning_zh": "肯定、一定、明確地"
+   },
+   {
+    "id": "new_02",
+    "level": 3,
+    "word": "걱정되다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "擔心、令人擔心"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_257",
+    "pattern": "動詞／形容詞語幹 + -(으)면 좋겠다",
+    "meaning": "希望…就好了、要是…就好了",
+    "explanation": "說出自己的願望：이루어지면 좋겠어요（希望能實現）、주말에 날씨가 좋으면 좋겠어요（希望週末天氣好）。沒有收音接 -면 좋겠다，有收音接 -으면 좋겠다。用過去式 -았/었으면 좋겠다 語氣更強烈、更渴望。",
+    "extra_example_ko": "빨리 방학이 됐으면 좋겠어요.",
+    "extra_example_zh": "真希望趕快放假。"
+   },
+   {
+    "grammar_id": "g_258",
+    "pattern": "動詞語幹 + -기를 바라다",
+    "meaning": "希望（對方）…、祝…",
+    "explanation": "比較正式地表達對別人的祝福或期望：꿈을 이루기를 바라요（祝你實現夢想）、건강하시기를 바랍니다（祝您健康）。不管有沒有收音都接 -기를 바라다，口語常縮成 -길 바라요。卡片、信件、演講裡常用。",
+    "extra_example_ko": "새해에도 행복하시기를 바랍니다.",
+    "extra_example_zh": "祝您新的一年也幸福快樂。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_230",
+  "level": 2,
+  "topic": "程度副詞與語氣轉折詞",
+  "title_ko": "한국어 공부의 비결",
+  "title_zh": "學韓文的秘訣",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": null,
+    "ko": "한국어를 배운 지 일 년이 지났어요. 처음에는 정말 어려웠어요.",
+    "zh": "學韓文已經一年了。一開始真的很難。",
+    "target_words": [
+     {
+      "surface": "한국어를",
+      "lemma": "한국어",
+      "vocab_id": "v_1165"
+     },
+     {
+      "surface": "배운",
+      "lemma": "배우다",
+      "vocab_id": "v_1157"
+     },
+     {
+      "surface": "처음에는",
+      "lemma": "처음",
+      "vocab_id": "v_1837"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
+     },
+     {
+      "surface": "어려웠어요",
+      "lemma": "어렵다",
+      "vocab_id": "v_1789"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 2,
+    "speaker": null,
+    "ko": "특히 비슷한 발음이 많아서 구별하기가 거의 불가능했어요.",
+    "zh": "特別是相似的發音很多，幾乎不可能分辨。",
+    "target_words": [
+     {
+      "surface": "특히",
+      "lemma": "특히",
+      "vocab_id": "v_3126"
+     },
+     {
+      "surface": "비슷한",
+      "lemma": "비슷하다",
+      "vocab_id": "v_1795"
+     },
+     {
+      "surface": "많아서",
+      "lemma": "많다",
+      "vocab_id": "v_1785"
+     },
+     {
+      "surface": "구별하기가",
+      "lemma": "구별하다",
+      "vocab_id": "new_01"
+     },
+     {
+      "surface": "거의",
+      "lemma": "거의",
+      "vocab_id": "v_3112"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 3,
+    "speaker": null,
+    "ko": "그러나 저는 아무리 바빠도 매일 조금씩 공부했어요.",
+    "zh": "但是無論多忙，我每天都學一點。",
+    "target_words": [
+     {
+      "surface": "그러나",
+      "lemma": "그러나",
+      "vocab_id": "v_3131"
+     },
+     {
+      "surface": "저는",
+      "lemma": "저",
+      "vocab_id": "v_1010"
+     },
+     {
+      "surface": "아무리",
+      "lemma": "아무리",
+      "vocab_id": "v_3138"
+     },
+     {
+      "surface": "바빠도",
+      "lemma": "바쁘다",
+      "vocab_id": "v_1690"
+     },
+     {
+      "surface": "매일",
+      "lemma": "매일",
+      "vocab_id": "v_1131"
+     },
+     {
+      "surface": "조금",
+      "lemma": "조금",
+      "vocab_id": "v_1404"
+     }
+    ],
+    "grammar_ids": [
+     "g_260"
+    ]
+   },
+   {
+    "sentence_index": 4,
+    "speaker": null,
+    "ko": "왜냐하면 꾸준히 하는 것이 가장 중요하기 때문이에요.",
+    "zh": "因為持之以恆是最重要的。",
+    "target_words": [
+     {
+      "surface": "왜냐하면",
+      "lemma": "왜냐하면",
+      "vocab_id": "v_3134"
+     },
+     {
+      "surface": "꾸준히",
+      "lemma": "꾸준히",
+      "vocab_id": "v_2715"
+     },
+     {
+      "surface": "하는",
+      "lemma": "하다",
+      "vocab_id": "v_1755"
+     },
+     {
+      "surface": "가장",
+      "lemma": "가장",
+      "vocab_id": "v_3140"
+     },
+     {
+      "surface": "중요하기",
+      "lemma": "중요하다",
+      "vocab_id": "v_1798"
+     }
+    ],
+    "grammar_ids": [
+     "g_259"
+    ]
+   },
+   {
+    "sentence_index": 5,
+    "speaker": null,
+    "ko": "게다가 드라마를 자막 없이 보려고 노력했어요.",
+    "zh": "而且我努力試著不看字幕看韓劇。",
+    "target_words": [
+     {
+      "surface": "게다가",
+      "lemma": "게다가",
+      "vocab_id": "v_3135"
+     },
+     {
+      "surface": "드라마를",
+      "lemma": "드라마",
+      "vocab_id": "v_1594"
+     },
+     {
+      "surface": "자막",
+      "lemma": "자막",
+      "vocab_id": "v_2850"
+     },
+     {
+      "surface": "보려고",
+      "lemma": "보다",
+      "vocab_id": "v_1753"
+     },
+     {
+      "surface": "노력했어요",
+      "lemma": "노력하다",
+      "vocab_id": "v_3074"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 6,
+    "speaker": null,
+    "ko": "결국 요즘은 드라마를 볼 때 대부분 알아들을 수 있게 됐어요.",
+    "zh": "結果現在看韓劇的時候，大部分都聽得懂了。",
+    "target_words": [
+     {
+      "surface": "결국",
+      "lemma": "결국",
+      "vocab_id": "v_3118"
+     },
+     {
+      "surface": "요즘은",
+      "lemma": "요즘",
+      "vocab_id": "v_1833"
+     },
+     {
+      "surface": "드라마를",
+      "lemma": "드라마",
+      "vocab_id": "v_1594"
+     },
+     {
+      "surface": "볼",
+      "lemma": "보다",
+      "vocab_id": "v_1753"
+     },
+     {
+      "surface": "대부분",
+      "lemma": "대부분",
+      "vocab_id": "v_3128"
+     },
+     {
+      "surface": "알아들을",
+      "lemma": "알아듣다",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "됐어요",
+      "lemma": "되다",
+      "vocab_id": "v_1743"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 3,
+    "word": "구별하다",
+    "pos": "動詞",
+    "hanja": "區別",
+    "meaning_zh": "區別、分辨"
+   },
+   {
+    "id": "new_02",
+    "level": 3,
+    "word": "알아듣다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "聽懂"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_259",
+    "pattern": "왜냐하면 + 動詞／形容詞語幹 + -기 때문이다",
+    "meaning": "因為…（說明前句的理由）",
+    "explanation": "先說結論，再用 왜냐하면…-기 때문이에요 補充原因：왜냐하면 꾸준히 하는 것이 중요하기 때문이에요（因為持之以恆很重要）。왜냐하면 和 -기 때문이다 通常成對出現。名詞用 -이기 때문이다（학생이기 때문이에요）。",
+    "extra_example_ko": "저는 겨울을 좋아해요. 왜냐하면 눈을 좋아하기 때문이에요.",
+    "extra_example_zh": "我喜歡冬天。因為我喜歡雪。"
+   },
+   {
+    "grammar_id": "g_260",
+    "pattern": "아무리 + 動詞／形容詞語幹 + -아/어도",
+    "meaning": "無論再怎麼…也…",
+    "explanation": "-아/어도 表示「即使…也」，加上 아무리 強調「不管多麼…」：아무리 바빠도 공부해요（再怎麼忙也讀書）。接法和 -아요/어요 一樣：바쁘다 → 바빠도、먹다 → 먹어도、하다 → 해도。",
+    "extra_example_ko": "아무리 피곤해도 숙제는 해야 해요.",
+    "extra_example_zh": "再怎麼累也得寫作業。"
    }
   ]
  },

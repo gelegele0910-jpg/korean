@@ -582,7 +582,7 @@ function vArticle() {
   return `<div class="step-top"><button class="x" data-act="tp-open" data-n="${tpNo}" aria-label="返回">←</button><h2 style="margin:0" class="grow"><span class="ko">${h(art.title_ko)}</span>　<span class="sub">${h(art.title_zh)}</span></h2></div>
   <div class="rd ${rd.si != null ? 'has-card' : ''}">
     <div class="rd-main">
-      <div class="card"><div class="row wrap"><span class="rd-lv">TOPIK ${art.level}</span><span class="sub small grow">${h(art.topic)}・已學單字佔 ${Math.round(listN / allN * 100)}%・+1 挑戰單字 ${art.challenge_vocab.length} 個</span>
+      <div class="card"><div class="row wrap"><span class="rd-lv">TOPIK ${art.level}</span><span class="sub small grow rd-meta">${h(art.topic)}・已學單字佔 ${Math.round(listN / allN * 100)}%・+1 挑戰單字 ${art.challenge_vocab.length} 個</span>
         <button class="btn sm" data-act="say" data-t="${h(art.sentences.map(s => s.ko).join(' '))}">🔊 全文</button>
         <button class="btn sm ${rd.allZh ? 'alt' : ''}" data-act="rd-allzh">${rd.allZh ? '隱藏翻譯' : '顯示翻譯'}</button></div>
         <div class="rd-text">${sents}</div></div>

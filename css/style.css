@@ -414,3 +414,6 @@ select { font:inherit; padding:8px; border-radius:10px; border:1.5px solid var(-
 .mascot.zoom-face .mi img { transform:scale(2); transform-origin:50% 46%; }
 .mascot.zoom-head .mi img { transform:scale(1.3); transform-origin:50% 16%; }
 .mascot img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none; }
+
+/* 文章頂端的主題說明：空間不夠時整段換到下一行，不要擠成一直條 */
+.rd-meta { flex: 1 1 12em; }

@@ -135,7 +135,7 @@ for (const v of rctx.RV) {
 }
 for (const t of rctx.RT.filter(t => t.ready)) {
   const ws = rctx.RV.filter(v => { const n = Number(v.id.slice(2)); return n >= Number(t.ids[0].slice(2)) && n <= Number(t.ids[1].slice(2)); });
-  const per = { 1: 34, 2: 38 }[t.level], first = { 1: 1, 2: 26 }[t.level], base = { 1: 1001, 2: 2001 }[t.level];
+  const per = { 1: 34, 2: 38, 3: 34 }[t.level], first = { 1: 1, 2: 26, 3: 56 }[t.level], base = { 1: 1001, 2: 2001, 3: 3201 }[t.level];
   ok(ws.length === per && ws.every(v => v.level === t.level), `R5 主題 ${t.no} 要有 ${per} 個 ${t.level} 級的字（現在 ${ws.length}）`);
   ok(t.ids[0] === 'v_' + (base + (t.no - first) * per), `R5 主題 ${t.no} 的編號區段 ${t.ids[0]}`);
   ok(t.art === 'art_' + t.level + String(t.no - first + 1).padStart(2, '0') && rctx.RA.some(a => a.article_id === t.art && a.level === t.level), `R5 主題 ${t.no} 要有文章 ${t.art}`);

@@ -64,10 +64,47 @@ TOPICS2 = [  # TOPIK 2 級：日常生活與公共服務（主題 26～55，每�
  (54,'計畫安排與未來夢想','決定、準備、希望、成功、失敗、努力'),
  (55,'程度副詞與語氣轉折詞','非常、稍微、完全、突然、所以、因此'),
 ]
-TITLE = {n: t for n, t, _ in TOPICS + TOPICS2}
+TOPICS3 = [  # TOPIK 3 級：社會文化與抽象思考（主題 56～90，每個主題 34 個字，v_3201 起）
+ (56,'求職面試與履歷準備','履歷表、自我介紹書、面試、錄取、經驗'),
+ (57,'職場階級與辦公室日常','上司、同事、開會、報告、加班、出差'),
+ (58,'薪資福利與休假制度','月薪、獎金、年假、請假、辭職、退休'),
+ (59,'韓國傳統文化與風俗','韓服、韓屋、傳統遊戲、祭祀、敬老文化'),
+ (60,'飲食文化與養生觀念','發酵食品、補身湯、素食、營養均衡、消化'),
+ (61,'現代家庭型態變遷','核心家庭、單身族、少子化、高齡化、育兒'),
+ (62,'教育制度與補習文化','入學考試、補習班、私教育、大學生、獎學金'),
+ (63,'消費習慣與理財基礎','儲蓄、刷卡分期、衝動購物、物價上漲、節約'),
+ (64,'網購趨勢與二手交易','線上商城、評價、退貨手續、免運、二手市場'),
+ (65,'大眾媒體與新聞傳播','報紙、廣播、電視節目、記者、報導、觀眾'),
+ (66,'廣告行銷與品牌形象','宣傳、代言人、流行趨勢、消費者、品質'),
+ (67,'環保意識與垃圾分類','資源回收、塑膠製品、一次性用品、節約能源'),
+ (68,'氣候變遷與生態保護','全球暖化、異常氣候、空氣污染、自然災害'),
+ (69,'都市化與城鄉差距','首都圈、人口集中、交通擁擠、鄉村生活、歸農'),
+ (70,'公共道德與社會規範','排隊、讓座、噪音問題、守法、公民意識'),
+ (71,'志工服務與社會公益','捐款、志願者、弱勢族群、慈善活動、幫助'),
+ (72,'心理健康與壓力管理','壓力、憂鬱、失眠、心理諮商、紓壓方法'),
+ (73,'運動健身與健康管理','有氧運動、肌肉訓練、體力、定期健檢、免疫力'),
+ (74,'閱讀習慣與文學作品','小說、散文、詩集、作者、暢銷書、感想'),
+ (75,'音樂產業與韓流文化','偶像團體、演唱會、專輯、粉絲、全球人氣'),
+ (76,'藝術展覽與文化生活','美術館、畫展、傳統音樂、舞台劇、創作'),
+ (77,'歷史遺跡與文化遺產','宮殿、古蹟、歷史事件、保存、觀光客'),
+ (78,'科學技術與生活便利','發明、家電產品、自動化、能源、效率'),
+ (79,'網路安全與數位隱私','個人資料外洩、駭客、假新聞、網路禮儀'),
+ (80,'溝通技巧與人際衝突','誤會、說服、妥協、傾聽、表達意見'),
+ (81,'價值觀差異與世代代溝','年輕世代、長輩、觀念衝突、尊重、理解'),
+ (82,'危機處理與防災安全','火災、地震、避難、緊急聯絡、預防措施'),
+ (83,'法律常識與消費者權益','合約、規定、違反、罰款、賠償、申訴'),
+ (84,'建築空間與城市景觀','高樓大廈、公寓、傳統市場、都市更新'),
+ (85,'農業生產與食品安全','農作物、有機食品、產地、進口、食品添加物'),
+ (86,'情緒細微變化與心理描寫','後悔、羨慕、嫉妒、驕傲、失望、安心'),
+ (87,'邏輯推理與因果關係詞彙','原因、結果、影響、條件、目的、基準'),
+ (88,'比較與對比分析詞彙','共同點、差異點、優點、缺點、增加、減少'),
+ (89,'書面語高頻動詞（漢字詞動詞）','發生、解決、維持、提供、參加、放棄'),
+ (90,'狀態變化與趨勢副詞','逐漸、急劇、果然、幸好、究竟、反而'),
+]
+TITLE = {n: t for n, t, _ in TOPICS + TOPICS2 + TOPICS3}
 # 各級：(第一個主題, 起始編號, 每個主題的字數)。主題 n 的區段＝起始 + (n−第一個主題)×字數 起算
-LEVELS = {1: (1, 1001, 34), 2: (26, 2001, 38)}
-def lvl(topic): return 1 if topic <= 25 else 2
+LEVELS = {1: (1, 1001, 34), 2: (26, 2001, 38), 3: (56, 3201, 34)}  # 3 級：規劃的 v_3001 和 2 級（用到 v_3140）重疊，改從 v_3201 起；4 級之後從 v_4401 起
+def lvl(topic): return 1 if topic <= 25 else 2 if topic <= 55 else 3
 PER = 34
 def per(topic): return LEVELS[lvl(topic)][2]
 def vid(topic, slot):
@@ -261,7 +298,7 @@ W[5] = [
  ('끝나다','動詞',None,'結束','수업이 세 시에 끝나요.','課三點結束。'),
 ]
 sys.path.insert(0, HERE)
-import batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11
+import batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12
 batch5.AUTO.update(batch11.AUTO)  # 2 級的程度副詞、轉折詞也自動標記
 W[6], W[7], W[8], W[9], W[10] = batch2.W6, batch2.W7, batch2.W8, batch2.W9, batch2.W10
 W[11], W[12], W[13], W[14], W[15] = batch3.W11, batch3.W12, batch3.W13, batch3.W14, batch3.W15
@@ -273,6 +310,7 @@ W[36], W[37], W[38], W[39], W[40] = batch8.W36, batch8.W37, batch8.W38, batch8.W
 W[41], W[42], W[43], W[44], W[45] = batch9.W41, batch9.W42, batch9.W43, batch9.W44, batch9.W45
 W[46], W[47], W[48], W[49], W[50] = batch10.W46, batch10.W47, batch10.W48, batch10.W49, batch10.W50
 W[51], W[52], W[53], W[54], W[55] = batch11.W51, batch11.W52, batch11.W53, batch11.W54, batch11.W55
+W[56], W[57], W[58], W[59], W[60] = batch12.W56, batch12.W57, batch12.W58, batch12.W59, batch12.W60
 START = {10: 4, 11: 7, 12: 13, 13: 7, 23: 8}  # 這些主題的區段開頭已有先前的飲食單字
 # 先前「飲食與餐廳」的單字：放進它們所屬主題的區段（舊 id → 新 id，複習進度會跟著換）
 OLD = [  # 舊 id, 主題, 區段內位置, (資料)
@@ -454,6 +492,7 @@ ARTS.extend(batch8.articles(S, TITLE, gid))
 ARTS.extend(batch9.articles(S, TITLE, gid))
 ARTS.extend(batch10.articles(S, TITLE, gid))
 ARTS.extend(batch11.articles(S, TITLE, gid))
+ARTS.extend(batch12.articles(S, TITLE, gid))
 # ---------- art_112：餐廳（原本的 art_101，改到主題 12） ----------
 ARTS.append(dict(article_id='art_112', level=1, topic=TITLE[12], title_ko='식당에서', title_zh='在餐廳', sentences=[
  S(1,'A','배고파요. 이 식당 음식이 맛있어요?','我餓了。這家餐廳的菜好吃嗎？',[('배고파요','배고프다'),('식당','식당'),('음식이','음식'),('맛있어요','맛있다')],['g_123']),
@@ -497,8 +536,8 @@ def autolink(sen):
 for a in ARTS:
     for sen in a['sentences']: autolink(sen)
 
-READY = 55  # 已完成到第幾個主題
-topics_js = [dict(no=n, level=lvl(n), title=t, desc=d, ids=[vid(n, 1), vid(n, per(n))], art=aid(n), ready=n <= READY) for n, t, d in TOPICS + TOPICS2]
+READY = 60  # 已完成到第幾個主題
+topics_js = [dict(no=n, level=lvl(n), title=t, desc=d, ids=[vid(n, 1), vid(n, per(n))], art=aid(n), ready=n <= READY) for n, t, d in TOPICS + TOPICS2 + TOPICS3]
 V.sort(key=lambda v: v['id'])
 out = ("/* ================= TOPIK 單字與閱讀文章（i+1 可理解輸入） =================\n"
  " * TOPIK_TOPICS：主題（1 級 25 個，每個主題固定 34 個字的編號區段：主題 n＝v_(1001+(n-1)×34)～+33）。ready＝已完成。\n"
@@ -514,8 +553,8 @@ out = ("/* ================= TOPIK 單字與閱讀文章（i+1 可理解輸入�
 open(os.path.join(ROOT, 'js', 'reading.js'), 'w', encoding='utf8').write(out)
 D = os.path.join(HERE, 'out') + os.sep
 os.makedirs(D, exist_ok=True)
-json.dump([v for v in V if 2951 <= int(v['id'][2:]) <= 3140], open(D + 'topik2_vocab_51-55.json', 'w', encoding='utf8'), ensure_ascii=False, indent=2)
-json.dump(sorted([a for a in ARTS if 'art_226' <= a['article_id'] <= 'art_230'], key=lambda a: a['article_id']), open(D + 'topik2_articles_51-55.json', 'w', encoding='utf8'), ensure_ascii=False, indent=2)
+json.dump([v for v in V if 3201 <= int(v['id'][2:]) <= 3370], open(D + 'topik3_vocab_56-60.json', 'w', encoding='utf8'), ensure_ascii=False, indent=2)
+json.dump(sorted([a for a in ARTS if 'art_301' <= a['article_id'] <= 'art_305'], key=lambda a: a['article_id']), open(D + 'topik3_articles_56-60.json', 'w', encoding='utf8'), ensure_ascii=False, indent=2)
 print('vocab', len(V), 'articles', len(ARTS))
 for a in ARTS:
     tws = [t for s in a['sentences'] for t in s['target_words']]

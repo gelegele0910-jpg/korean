@@ -4,7 +4,7 @@
  * READ_ARTICLES：文章；target_words 的 surface 必須照順序出現在句子裡，vocab_id 指向 READ_VOCAB 或該篇的 challenge_vocab（+1 生字）。
  * VOCAB_ID_MAP：舊編號 → 新編號（2026-11 重新編號，migrate() 會把複習進度換過去）。
  * 檢查：tests/hangul.js 的 R1～R5。 */
-const TOPIK_TOPICS = [{"no": 1, "level": 1, "title": "自我介紹與國籍職業", "desc": "問候、名字、學生/上班族、各國名稱", "ids": ["v_1001", "v_1034"], "art": "art_101", "ready": true}, {"no": 2, "level": 1, "title": "家庭成員與稱謂", "desc": "父母、兄弟姊妹、爺爺奶奶、基本人稱", "ids": ["v_1035", "v_1068"], "art": "art_102", "ready": true}, {"no": 3, "level": 1, "title": "數字與日期（漢字詞數字）", "desc": "年月日、星期、電話號碼、樓層", "ids": ["v_1069", "v_1102"], "art": "art_103", "ready": true}, {"no": 4, "level": 1, "title": "時間與作息（固有詞數字）", "desc": "幾點幾分、早上/晚上、起床/睡覺", "ids": ["v_1103", "v_1136"], "art": "art_104", "ready": true}, {"no": 5, "level": 1, "title": "教室與文具用品", "desc": "書桌、鉛筆、課本、老師/同學、上課", "ids": ["v_1137", "v_1170"], "art": "art_105", "ready": true}, {"no": 6, "level": 1, "title": "居家空間與基本家具", "desc": "客廳、房間、床、電視、冰箱", "ids": ["v_1171", "v_1204"], "art": "art_106", "ready": true}, {"no": 7, "level": 1, "title": "位置與方位介詞", "desc": "上面、下面、裡面、旁邊、對面", "ids": ["v_1205", "v_1238"], "art": "art_107", "ready": true}, {"no": 8, "level": 1, "title": "常見交通工具", "desc": "公車、地鐵、計程車、飛機、走路", "ids": ["v_1239", "v_1272"], "art": "art_108", "ready": true}, {"no": 9, "level": 1, "title": "問路與城市地標", "desc": "學校、醫院、銀行、郵局、直走/左轉", "ids": ["v_1273", "v_1306"], "art": "art_109", "ready": true}, {"no": 10, "level": 1, "title": "咖啡廳與飲料點餐", "desc": "美式咖啡、拿鐵、果汁、冰的/熱的、一杯", "ids": ["v_1307", "v_1340"], "art": "art_110", "ready": true}, {"no": 11, "level": 1, "title": "韓國常見平民美食", "desc": "拌飯、烤肉、泡菜、拉麵、辣炒年糕", "ids": ["v_1341", "v_1374"], "art": "art_111", "ready": true}, {"no": 12, "level": 1, "title": "餐廳點餐與口味形容", "desc": "菜單、好吃/不好吃、辣、甜、鹹", "ids": ["v_1375", "v_1408"], "art": "art_112", "ready": true}, {"no": 13, "level": 1, "title": "水果與生鮮食材", "desc": "蘋果、香蕉、肉、魚、牛奶、麵包", "ids": ["v_1409", "v_1442"], "art": "art_113", "ready": true}, {"no": 14, "level": 1, "title": "超市購物與貨幣單位", "desc": "多少錢、便宜/貴、買、給、韓國貨幣", "ids": ["v_1443", "v_1476"], "art": "art_114", "ready": true}, {"no": 15, "level": 1, "title": "基礎服飾與配件", "desc": "衣服、褲子、鞋子、帽子、眼鏡、穿/戴", "ids": ["v_1477", "v_1510"], "art": "art_115", "ready": true}, {"no": 16, "level": 1, "title": "顏色與外觀形容詞", "desc": "紅黃藍黑白、大/小、長/短、漂亮", "ids": ["v_1511", "v_1544"], "art": "art_116", "ready": true}, {"no": 17, "level": 1, "title": "四季與基礎天氣", "desc": "春夏秋冬、晴天、下雨、下雪、冷/熱", "ids": ["v_1545", "v_1578"], "art": "art_117", "ready": true}, {"no": 18, "level": 1, "title": "週末休閒與基本興趣", "desc": "看電影、聽音樂、運動、看書、睡覺", "ids": ["v_1579", "v_1612"], "art": "art_118", "ready": true}, {"no": 19, "level": 1, "title": "基礎球類與常見運動", "desc": "足球、籃球、游泳、登山、散步", "ids": ["v_1613", "v_1646"], "art": "art_119", "ready": true}, {"no": 20, "level": 1, "title": "身體部位與基礎外觀", "desc": "頭、眼睛、鼻子、嘴巴、手、腳、高/矮", "ids": ["v_1647", "v_1680"], "art": "art_120", "ready": true}, {"no": 21, "level": 1, "title": "基礎情緒與心理狀態", "desc": "開心、難過、生氣、累、忙、無聊", "ids": ["v_1681", "v_1714"], "art": "art_121", "ready": true}, {"no": 22, "level": 1, "title": "電話聯絡與約定時間", "desc": "打電話、傳簡訊、見面、等一下、遲到", "ids": ["v_1715", "v_1748"], "art": "art_122", "ready": true}, {"no": 23, "level": 1, "title": "常用高頻基礎動詞（動作篇）", "desc": "去、來、吃、喝、看、聽、寫、讀", "ids": ["v_1749", "v_1782"], "art": "art_123", "ready": true}, {"no": 24, "level": 1, "title": "常用高頻基礎形容詞（狀態篇）", "desc": "好、壞、多、少、快、慢、難、簡單", "ids": ["v_1783", "v_1816"], "art": "art_124", "ready": true}, {"no": 25, "level": 1, "title": "基礎時間副詞與連接詞", "desc": "今天、明天、昨天、現在、然後、但是", "ids": ["v_1817", "v_1850"], "art": "art_125", "ready": true}, {"no": 26, "level": 2, "title": "醫院看診與常見症狀", "desc": "內科/牙科、感冒、發燒、頭痛、肚子痛", "ids": ["v_2001", "v_2038"], "art": "art_201", "ready": true}, {"no": 27, "level": 2, "title": "藥局買藥與保健習慣", "desc": "吃藥、處方箋、休息、打針、維他命", "ids": ["v_2039", "v_2076"], "art": "art_202", "ready": true}, {"no": 28, "level": 2, "title": "銀行開戶與換匯業務", "desc": "存摺、提款卡、換錢、匯款、密碼", "ids": ["v_2077", "v_2114"], "art": "art_203", "ready": true}, {"no": 29, "level": 2, "title": "郵局寄信與宅配物流", "desc": "包裹、明信片、寄送、地址、郵票", "ids": ["v_2115", "v_2152"], "art": "art_204", "ready": true}, {"no": 30, "level": 2, "title": "美容院剪髮與造型需求", "desc": "剪頭髮、燙髮、染髮、短一點、劉海", "ids": ["v_2153", "v_2190"], "art": "art_205", "ready": true}, {"no": 31, "level": 2, "title": "服飾店試穿與退換貨", "desc": "試衣間、尺寸、太緊/太鬆、換貨、刷卡/付現", "ids": ["v_2191", "v_2228"], "art": "art_206", "ready": true}, {"no": 32, "level": 2, "title": "住宿訂房與飯店設施", "desc": "單人房/雙人房、預約、辦理入住、早餐、鑰匙", "ids": ["v_2229", "v_2266"], "art": "art_207", "ready": true}, {"no": 33, "level": 2, "title": "機場出入境與搭機流程", "desc": "護照、機票、行李託運、海關、免稅店", "ids": ["v_2267", "v_2304"], "art": "art_208", "ready": true}, {"no": 34, "level": 2, "title": "搭乘大眾運輸與轉乘", "desc": "交通卡、加值、首班車/末班車、塞車、迷路", "ids": ["v_2305", "v_2342"], "art": "art_209", "ready": true}, {"no": 35, "level": 2, "title": "租屋看房與生活水電費", "desc": "保證金、月租、管理費、水電費、搬家", "ids": ["v_2343", "v_2380"], "art": "art_210", "ready": true}, {"no": 36, "level": 2, "title": "家務分工與打掃清潔", "desc": "洗衣服、洗碗、掃地、丟垃圾、整理", "ids": ["v_2381", "v_2418"], "art": "art_211", "ready": true}, {"no": 37, "level": 2, "title": "料理步驟與廚房用具", "desc": "切菜、煮、炒、煎、鍋子、刀子", "ids": ["v_2419", "v_2456"], "art": "art_212", "ready": true}, {"no": 38, "level": 2, "title": "節日慶祝與送禮文化", "desc": "生日、過年、中秋節、禮物、卡片、祝福", "ids": ["v_2457", "v_2494"], "art": "art_213", "ready": true}, {"no": 39, "level": 2, "title": "邀請作客與餐桌禮儀", "desc": "邀請、拜訪、準備食物、乾杯、道謝", "ids": ["v_2495", "v_2532"], "art": "art_214", "ready": true}, {"no": 40, "level": 2, "title": "性格特質與人物評價", "desc": "親切、活潑、安靜、誠實、懶惰、聰明", "ids": ["v_2533", "v_2570"], "art": "art_215", "ready": true}, {"no": 41, "level": 2, "title": "人際關係與社交互動", "desc": "朋友、前輩/後輩、鄰居、吵架、和好", "ids": ["v_2571", "v_2608"], "art": "art_216", "ready": true}, {"no": 42, "level": 2, "title": "戀愛約會與情感表達", "desc": "告白、約會、喜歡、想念、分手、結婚", "ids": ["v_2609", "v_2646"], "art": "art_217", "ready": true}, {"no": 43, "level": 2, "title": "學校生活與考試準備", "desc": "學期、作業、考試、及格、成績、圖書館", "ids": ["v_2647", "v_2684"], "art": "art_218", "ready": true}, {"no": 44, "level": 2, "title": "社團活動與才藝學習", "desc": "吉他、鋼琴、畫畫、拍照、參加比賽", "ids": ["v_2685", "v_2722"], "art": "art_219", "ready": true}, {"no": 45, "level": 2, "title": "旅遊規劃與觀光景點", "desc": "地圖、導遊、博物館、遊樂園、紀念品", "ids": ["v_2723", "v_2760"], "art": "art_220", "ready": true}, {"no": 46, "level": 2, "title": "地理環境與自然景觀", "desc": "山、海、江、島嶼、公園、風景", "ids": ["v_2761", "v_2798"], "art": "art_221", "ready": true}, {"no": 47, "level": 2, "title": "動植物與寵物飼養", "desc": "小狗、小貓、養寵物、餵食、花、樹", "ids": ["v_2799", "v_2836"], "art": "art_222", "ready": true}, {"no": 48, "level": 2, "title": "電影院與表演藝術觀賞", "desc": "買票、座位、演員、主角、劇情、感動", "ids": ["v_2837", "v_2874"], "art": "art_223", "ready": true}, {"no": 49, "level": 2, "title": "手機通訊與網路使用", "desc": "智慧型手機、網路、下載、搜尋、充電", "ids": ["v_2875", "v_2912"], "art": "art_224", "ready": true}, {"no": 50, "level": 2, "title": "社群媒體與拍照分享", "desc": "上傳、留言、按讚、自拍、影片", "ids": ["v_2913", "v_2950"], "art": "art_225", "ready": true}, {"no": 51, "level": 2, "title": "氣候變化與季節災害", "desc": "颱風、梅雨、霧霾、溫度、乾燥/潮濕", "ids": ["v_2951", "v_2988"], "art": "art_226", "ready": true}, {"no": 52, "level": 2, "title": "交通安全與突發狀況", "desc": "紅綠燈、斑馬線、交通事故、警察局、遺失物品", "ids": ["v_2989", "v_3026"], "art": "art_227", "ready": true}, {"no": 53, "level": 2, "title": "個人習慣與生活改變", "desc": "早起、熬夜、減肥、戒菸、養成習慣", "ids": ["v_3027", "v_3064"], "art": "art_228", "ready": true}, {"no": 54, "level": 2, "title": "計畫安排與未來夢想", "desc": "決定、準備、希望、成功、失敗、努力", "ids": ["v_3065", "v_3102"], "art": "art_229", "ready": true}, {"no": 55, "level": 2, "title": "程度副詞與語氣轉折詞", "desc": "非常、稍微、完全、突然、所以、因此", "ids": ["v_3103", "v_3140"], "art": "art_230", "ready": true}];
+const TOPIK_TOPICS = [{"no": 1, "level": 1, "title": "自我介紹與國籍職業", "desc": "問候、名字、學生/上班族、各國名稱", "ids": ["v_1001", "v_1034"], "art": "art_101", "ready": true}, {"no": 2, "level": 1, "title": "家庭成員與稱謂", "desc": "父母、兄弟姊妹、爺爺奶奶、基本人稱", "ids": ["v_1035", "v_1068"], "art": "art_102", "ready": true}, {"no": 3, "level": 1, "title": "數字與日期（漢字詞數字）", "desc": "年月日、星期、電話號碼、樓層", "ids": ["v_1069", "v_1102"], "art": "art_103", "ready": true}, {"no": 4, "level": 1, "title": "時間與作息（固有詞數字）", "desc": "幾點幾分、早上/晚上、起床/睡覺", "ids": ["v_1103", "v_1136"], "art": "art_104", "ready": true}, {"no": 5, "level": 1, "title": "教室與文具用品", "desc": "書桌、鉛筆、課本、老師/同學、上課", "ids": ["v_1137", "v_1170"], "art": "art_105", "ready": true}, {"no": 6, "level": 1, "title": "居家空間與基本家具", "desc": "客廳、房間、床、電視、冰箱", "ids": ["v_1171", "v_1204"], "art": "art_106", "ready": true}, {"no": 7, "level": 1, "title": "位置與方位介詞", "desc": "上面、下面、裡面、旁邊、對面", "ids": ["v_1205", "v_1238"], "art": "art_107", "ready": true}, {"no": 8, "level": 1, "title": "常見交通工具", "desc": "公車、地鐵、計程車、飛機、走路", "ids": ["v_1239", "v_1272"], "art": "art_108", "ready": true}, {"no": 9, "level": 1, "title": "問路與城市地標", "desc": "學校、醫院、銀行、郵局、直走/左轉", "ids": ["v_1273", "v_1306"], "art": "art_109", "ready": true}, {"no": 10, "level": 1, "title": "咖啡廳與飲料點餐", "desc": "美式咖啡、拿鐵、果汁、冰的/熱的、一杯", "ids": ["v_1307", "v_1340"], "art": "art_110", "ready": true}, {"no": 11, "level": 1, "title": "韓國常見平民美食", "desc": "拌飯、烤肉、泡菜、拉麵、辣炒年糕", "ids": ["v_1341", "v_1374"], "art": "art_111", "ready": true}, {"no": 12, "level": 1, "title": "餐廳點餐與口味形容", "desc": "菜單、好吃/不好吃、辣、甜、鹹", "ids": ["v_1375", "v_1408"], "art": "art_112", "ready": true}, {"no": 13, "level": 1, "title": "水果與生鮮食材", "desc": "蘋果、香蕉、肉、魚、牛奶、麵包", "ids": ["v_1409", "v_1442"], "art": "art_113", "ready": true}, {"no": 14, "level": 1, "title": "超市購物與貨幣單位", "desc": "多少錢、便宜/貴、買、給、韓國貨幣", "ids": ["v_1443", "v_1476"], "art": "art_114", "ready": true}, {"no": 15, "level": 1, "title": "基礎服飾與配件", "desc": "衣服、褲子、鞋子、帽子、眼鏡、穿/戴", "ids": ["v_1477", "v_1510"], "art": "art_115", "ready": true}, {"no": 16, "level": 1, "title": "顏色與外觀形容詞", "desc": "紅黃藍黑白、大/小、長/短、漂亮", "ids": ["v_1511", "v_1544"], "art": "art_116", "ready": true}, {"no": 17, "level": 1, "title": "四季與基礎天氣", "desc": "春夏秋冬、晴天、下雨、下雪、冷/熱", "ids": ["v_1545", "v_1578"], "art": "art_117", "ready": true}, {"no": 18, "level": 1, "title": "週末休閒與基本興趣", "desc": "看電影、聽音樂、運動、看書、睡覺", "ids": ["v_1579", "v_1612"], "art": "art_118", "ready": true}, {"no": 19, "level": 1, "title": "基礎球類與常見運動", "desc": "足球、籃球、游泳、登山、散步", "ids": ["v_1613", "v_1646"], "art": "art_119", "ready": true}, {"no": 20, "level": 1, "title": "身體部位與基礎外觀", "desc": "頭、眼睛、鼻子、嘴巴、手、腳、高/矮", "ids": ["v_1647", "v_1680"], "art": "art_120", "ready": true}, {"no": 21, "level": 1, "title": "基礎情緒與心理狀態", "desc": "開心、難過、生氣、累、忙、無聊", "ids": ["v_1681", "v_1714"], "art": "art_121", "ready": true}, {"no": 22, "level": 1, "title": "電話聯絡與約定時間", "desc": "打電話、傳簡訊、見面、等一下、遲到", "ids": ["v_1715", "v_1748"], "art": "art_122", "ready": true}, {"no": 23, "level": 1, "title": "常用高頻基礎動詞（動作篇）", "desc": "去、來、吃、喝、看、聽、寫、讀", "ids": ["v_1749", "v_1782"], "art": "art_123", "ready": true}, {"no": 24, "level": 1, "title": "常用高頻基礎形容詞（狀態篇）", "desc": "好、壞、多、少、快、慢、難、簡單", "ids": ["v_1783", "v_1816"], "art": "art_124", "ready": true}, {"no": 25, "level": 1, "title": "基礎時間副詞與連接詞", "desc": "今天、明天、昨天、現在、然後、但是", "ids": ["v_1817", "v_1850"], "art": "art_125", "ready": true}, {"no": 26, "level": 2, "title": "醫院看診與常見症狀", "desc": "內科/牙科、感冒、發燒、頭痛、肚子痛", "ids": ["v_2001", "v_2038"], "art": "art_201", "ready": true}, {"no": 27, "level": 2, "title": "藥局買藥與保健習慣", "desc": "吃藥、處方箋、休息、打針、維他命", "ids": ["v_2039", "v_2076"], "art": "art_202", "ready": true}, {"no": 28, "level": 2, "title": "銀行開戶與換匯業務", "desc": "存摺、提款卡、換錢、匯款、密碼", "ids": ["v_2077", "v_2114"], "art": "art_203", "ready": true}, {"no": 29, "level": 2, "title": "郵局寄信與宅配物流", "desc": "包裹、明信片、寄送、地址、郵票", "ids": ["v_2115", "v_2152"], "art": "art_204", "ready": true}, {"no": 30, "level": 2, "title": "美容院剪髮與造型需求", "desc": "剪頭髮、燙髮、染髮、短一點、劉海", "ids": ["v_2153", "v_2190"], "art": "art_205", "ready": true}, {"no": 31, "level": 2, "title": "服飾店試穿與退換貨", "desc": "試衣間、尺寸、太緊/太鬆、換貨、刷卡/付現", "ids": ["v_2191", "v_2228"], "art": "art_206", "ready": true}, {"no": 32, "level": 2, "title": "住宿訂房與飯店設施", "desc": "單人房/雙人房、預約、辦理入住、早餐、鑰匙", "ids": ["v_2229", "v_2266"], "art": "art_207", "ready": true}, {"no": 33, "level": 2, "title": "機場出入境與搭機流程", "desc": "護照、機票、行李託運、海關、免稅店", "ids": ["v_2267", "v_2304"], "art": "art_208", "ready": true}, {"no": 34, "level": 2, "title": "搭乘大眾運輸與轉乘", "desc": "交通卡、加值、首班車/末班車、塞車、迷路", "ids": ["v_2305", "v_2342"], "art": "art_209", "ready": true}, {"no": 35, "level": 2, "title": "租屋看房與生活水電費", "desc": "保證金、月租、管理費、水電費、搬家", "ids": ["v_2343", "v_2380"], "art": "art_210", "ready": true}, {"no": 36, "level": 2, "title": "家務分工與打掃清潔", "desc": "洗衣服、洗碗、掃地、丟垃圾、整理", "ids": ["v_2381", "v_2418"], "art": "art_211", "ready": true}, {"no": 37, "level": 2, "title": "料理步驟與廚房用具", "desc": "切菜、煮、炒、煎、鍋子、刀子", "ids": ["v_2419", "v_2456"], "art": "art_212", "ready": true}, {"no": 38, "level": 2, "title": "節日慶祝與送禮文化", "desc": "生日、過年、中秋節、禮物、卡片、祝福", "ids": ["v_2457", "v_2494"], "art": "art_213", "ready": true}, {"no": 39, "level": 2, "title": "邀請作客與餐桌禮儀", "desc": "邀請、拜訪、準備食物、乾杯、道謝", "ids": ["v_2495", "v_2532"], "art": "art_214", "ready": true}, {"no": 40, "level": 2, "title": "性格特質與人物評價", "desc": "親切、活潑、安靜、誠實、懶惰、聰明", "ids": ["v_2533", "v_2570"], "art": "art_215", "ready": true}, {"no": 41, "level": 2, "title": "人際關係與社交互動", "desc": "朋友、前輩/後輩、鄰居、吵架、和好", "ids": ["v_2571", "v_2608"], "art": "art_216", "ready": true}, {"no": 42, "level": 2, "title": "戀愛約會與情感表達", "desc": "告白、約會、喜歡、想念、分手、結婚", "ids": ["v_2609", "v_2646"], "art": "art_217", "ready": true}, {"no": 43, "level": 2, "title": "學校生活與考試準備", "desc": "學期、作業、考試、及格、成績、圖書館", "ids": ["v_2647", "v_2684"], "art": "art_218", "ready": true}, {"no": 44, "level": 2, "title": "社團活動與才藝學習", "desc": "吉他、鋼琴、畫畫、拍照、參加比賽", "ids": ["v_2685", "v_2722"], "art": "art_219", "ready": true}, {"no": 45, "level": 2, "title": "旅遊規劃與觀光景點", "desc": "地圖、導遊、博物館、遊樂園、紀念品", "ids": ["v_2723", "v_2760"], "art": "art_220", "ready": true}, {"no": 46, "level": 2, "title": "地理環境與自然景觀", "desc": "山、海、江、島嶼、公園、風景", "ids": ["v_2761", "v_2798"], "art": "art_221", "ready": true}, {"no": 47, "level": 2, "title": "動植物與寵物飼養", "desc": "小狗、小貓、養寵物、餵食、花、樹", "ids": ["v_2799", "v_2836"], "art": "art_222", "ready": true}, {"no": 48, "level": 2, "title": "電影院與表演藝術觀賞", "desc": "買票、座位、演員、主角、劇情、感動", "ids": ["v_2837", "v_2874"], "art": "art_223", "ready": true}, {"no": 49, "level": 2, "title": "手機通訊與網路使用", "desc": "智慧型手機、網路、下載、搜尋、充電", "ids": ["v_2875", "v_2912"], "art": "art_224", "ready": true}, {"no": 50, "level": 2, "title": "社群媒體與拍照分享", "desc": "上傳、留言、按讚、自拍、影片", "ids": ["v_2913", "v_2950"], "art": "art_225", "ready": true}, {"no": 51, "level": 2, "title": "氣候變化與季節災害", "desc": "颱風、梅雨、霧霾、溫度、乾燥/潮濕", "ids": ["v_2951", "v_2988"], "art": "art_226", "ready": true}, {"no": 52, "level": 2, "title": "交通安全與突發狀況", "desc": "紅綠燈、斑馬線、交通事故、警察局、遺失物品", "ids": ["v_2989", "v_3026"], "art": "art_227", "ready": true}, {"no": 53, "level": 2, "title": "個人習慣與生活改變", "desc": "早起、熬夜、減肥、戒菸、養成習慣", "ids": ["v_3027", "v_3064"], "art": "art_228", "ready": true}, {"no": 54, "level": 2, "title": "計畫安排與未來夢想", "desc": "決定、準備、希望、成功、失敗、努力", "ids": ["v_3065", "v_3102"], "art": "art_229", "ready": true}, {"no": 55, "level": 2, "title": "程度副詞與語氣轉折詞", "desc": "非常、稍微、完全、突然、所以、因此", "ids": ["v_3103", "v_3140"], "art": "art_230", "ready": true}, {"no": 56, "level": 3, "title": "求職面試與履歷準備", "desc": "履歷表、自我介紹書、面試、錄取、經驗", "ids": ["v_3201", "v_3234"], "art": "art_301", "ready": true}, {"no": 57, "level": 3, "title": "職場階級與辦公室日常", "desc": "上司、同事、開會、報告、加班、出差", "ids": ["v_3235", "v_3268"], "art": "art_302", "ready": true}, {"no": 58, "level": 3, "title": "薪資福利與休假制度", "desc": "月薪、獎金、年假、請假、辭職、退休", "ids": ["v_3269", "v_3302"], "art": "art_303", "ready": true}, {"no": 59, "level": 3, "title": "韓國傳統文化與風俗", "desc": "韓服、韓屋、傳統遊戲、祭祀、敬老文化", "ids": ["v_3303", "v_3336"], "art": "art_304", "ready": true}, {"no": 60, "level": 3, "title": "飲食文化與養生觀念", "desc": "發酵食品、補身湯、素食、營養均衡、消化", "ids": ["v_3337", "v_3370"], "art": "art_305", "ready": true}, {"no": 61, "level": 3, "title": "現代家庭型態變遷", "desc": "核心家庭、單身族、少子化、高齡化、育兒", "ids": ["v_3371", "v_3404"], "art": "art_306", "ready": false}, {"no": 62, "level": 3, "title": "教育制度與補習文化", "desc": "入學考試、補習班、私教育、大學生、獎學金", "ids": ["v_3405", "v_3438"], "art": "art_307", "ready": false}, {"no": 63, "level": 3, "title": "消費習慣與理財基礎", "desc": "儲蓄、刷卡分期、衝動購物、物價上漲、節約", "ids": ["v_3439", "v_3472"], "art": "art_308", "ready": false}, {"no": 64, "level": 3, "title": "網購趨勢與二手交易", "desc": "線上商城、評價、退貨手續、免運、二手市場", "ids": ["v_3473", "v_3506"], "art": "art_309", "ready": false}, {"no": 65, "level": 3, "title": "大眾媒體與新聞傳播", "desc": "報紙、廣播、電視節目、記者、報導、觀眾", "ids": ["v_3507", "v_3540"], "art": "art_310", "ready": false}, {"no": 66, "level": 3, "title": "廣告行銷與品牌形象", "desc": "宣傳、代言人、流行趨勢、消費者、品質", "ids": ["v_3541", "v_3574"], "art": "art_311", "ready": false}, {"no": 67, "level": 3, "title": "環保意識與垃圾分類", "desc": "資源回收、塑膠製品、一次性用品、節約能源", "ids": ["v_3575", "v_3608"], "art": "art_312", "ready": false}, {"no": 68, "level": 3, "title": "氣候變遷與生態保護", "desc": "全球暖化、異常氣候、空氣污染、自然災害", "ids": ["v_3609", "v_3642"], "art": "art_313", "ready": false}, {"no": 69, "level": 3, "title": "都市化與城鄉差距", "desc": "首都圈、人口集中、交通擁擠、鄉村生活、歸農", "ids": ["v_3643", "v_3676"], "art": "art_314", "ready": false}, {"no": 70, "level": 3, "title": "公共道德與社會規範", "desc": "排隊、讓座、噪音問題、守法、公民意識", "ids": ["v_3677", "v_3710"], "art": "art_315", "ready": false}, {"no": 71, "level": 3, "title": "志工服務與社會公益", "desc": "捐款、志願者、弱勢族群、慈善活動、幫助", "ids": ["v_3711", "v_3744"], "art": "art_316", "ready": false}, {"no": 72, "level": 3, "title": "心理健康與壓力管理", "desc": "壓力、憂鬱、失眠、心理諮商、紓壓方法", "ids": ["v_3745", "v_3778"], "art": "art_317", "ready": false}, {"no": 73, "level": 3, "title": "運動健身與健康管理", "desc": "有氧運動、肌肉訓練、體力、定期健檢、免疫力", "ids": ["v_3779", "v_3812"], "art": "art_318", "ready": false}, {"no": 74, "level": 3, "title": "閱讀習慣與文學作品", "desc": "小說、散文、詩集、作者、暢銷書、感想", "ids": ["v_3813", "v_3846"], "art": "art_319", "ready": false}, {"no": 75, "level": 3, "title": "音樂產業與韓流文化", "desc": "偶像團體、演唱會、專輯、粉絲、全球人氣", "ids": ["v_3847", "v_3880"], "art": "art_320", "ready": false}, {"no": 76, "level": 3, "title": "藝術展覽與文化生活", "desc": "美術館、畫展、傳統音樂、舞台劇、創作", "ids": ["v_3881", "v_3914"], "art": "art_321", "ready": false}, {"no": 77, "level": 3, "title": "歷史遺跡與文化遺產", "desc": "宮殿、古蹟、歷史事件、保存、觀光客", "ids": ["v_3915", "v_3948"], "art": "art_322", "ready": false}, {"no": 78, "level": 3, "title": "科學技術與生活便利", "desc": "發明、家電產品、自動化、能源、效率", "ids": ["v_3949", "v_3982"], "art": "art_323", "ready": false}, {"no": 79, "level": 3, "title": "網路安全與數位隱私", "desc": "個人資料外洩、駭客、假新聞、網路禮儀", "ids": ["v_3983", "v_4016"], "art": "art_324", "ready": false}, {"no": 80, "level": 3, "title": "溝通技巧與人際衝突", "desc": "誤會、說服、妥協、傾聽、表達意見", "ids": ["v_4017", "v_4050"], "art": "art_325", "ready": false}, {"no": 81, "level": 3, "title": "價值觀差異與世代代溝", "desc": "年輕世代、長輩、觀念衝突、尊重、理解", "ids": ["v_4051", "v_4084"], "art": "art_326", "ready": false}, {"no": 82, "level": 3, "title": "危機處理與防災安全", "desc": "火災、地震、避難、緊急聯絡、預防措施", "ids": ["v_4085", "v_4118"], "art": "art_327", "ready": false}, {"no": 83, "level": 3, "title": "法律常識與消費者權益", "desc": "合約、規定、違反、罰款、賠償、申訴", "ids": ["v_4119", "v_4152"], "art": "art_328", "ready": false}, {"no": 84, "level": 3, "title": "建築空間與城市景觀", "desc": "高樓大廈、公寓、傳統市場、都市更新", "ids": ["v_4153", "v_4186"], "art": "art_329", "ready": false}, {"no": 85, "level": 3, "title": "農業生產與食品安全", "desc": "農作物、有機食品、產地、進口、食品添加物", "ids": ["v_4187", "v_4220"], "art": "art_330", "ready": false}, {"no": 86, "level": 3, "title": "情緒細微變化與心理描寫", "desc": "後悔、羨慕、嫉妒、驕傲、失望、安心", "ids": ["v_4221", "v_4254"], "art": "art_331", "ready": false}, {"no": 87, "level": 3, "title": "邏輯推理與因果關係詞彙", "desc": "原因、結果、影響、條件、目的、基準", "ids": ["v_4255", "v_4288"], "art": "art_332", "ready": false}, {"no": 88, "level": 3, "title": "比較與對比分析詞彙", "desc": "共同點、差異點、優點、缺點、增加、減少", "ids": ["v_4289", "v_4322"], "art": "art_333", "ready": false}, {"no": 89, "level": 3, "title": "書面語高頻動詞（漢字詞動詞）", "desc": "發生、解決、維持、提供、參加、放棄", "ids": ["v_4323", "v_4356"], "art": "art_334", "ready": false}, {"no": 90, "level": 3, "title": "狀態變化與趨勢副詞", "desc": "逐漸、急劇、果然、幸好、究竟、反而", "ids": ["v_4357", "v_4390"], "art": "art_335", "ready": false}];
 
 const VOCAB_ID_MAP = {"v_1029": "v_1118", "v_1011": "v_1307", "v_1003": "v_1308", "v_1022": "v_1309", "v_1001": "v_1341", "v_1002": "v_1342", "v_1013": "v_1343", "v_1014": "v_1344", "v_1015": "v_1345", "v_1016": "v_1346", "v_1004": "v_1375", "v_1005": "v_1376", "v_1017": "v_1377", "v_1018": "v_1378", "v_1019": "v_1379", "v_1023": "v_1380", "v_1024": "v_1381", "v_1025": "v_1382", "v_1026": "v_1383", "v_1027": "v_1384", "v_1028": "v_1385", "v_1030": "v_1386", "v_1006": "v_1409", "v_1007": "v_1410", "v_1008": "v_1411", "v_1009": "v_1412", "v_1010": "v_1413", "v_1012": "v_1414", "v_1020": "v_1749", "v_1021": "v_1750"};
 const ARTICLE_ID_MAP = { 'art_101:new_01': 'art_112:new_01', 'art_101:new_02': 'art_112:new_02' };
@@ -21899,6 +21899,1876 @@ const READ_VOCAB = [
   "meaning_zh": "最",
   "example_ko": "가장 좋아하는 음식이 뭐예요?",
   "example_zh": "最喜歡的食物是什麼？"
+ },
+ {
+  "id": "v_3201",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "이력서",
+  "pos": "名詞",
+  "hanja": "履歷書",
+  "meaning_zh": "履歷表",
+  "example_ko": "이력서에 사진을 붙여 주세요.",
+  "example_zh": "請在履歷表上貼照片。"
+ },
+ {
+  "id": "v_3202",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "자기소개서",
+  "pos": "名詞",
+  "hanja": "自己紹介書",
+  "meaning_zh": "自傳、自我介紹書",
+  "example_ko": "자기소개서를 몇 번이나 고쳐 썼어요.",
+  "example_zh": "自傳改寫了好幾次。"
+ },
+ {
+  "id": "v_3203",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "면접",
+  "pos": "名詞",
+  "hanja": "面接",
+  "meaning_zh": "面試",
+  "example_ko": "내일 회사 면접이 있어요.",
+  "example_zh": "明天有公司面試。"
+ },
+ {
+  "id": "v_3204",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "면접관",
+  "pos": "名詞",
+  "hanja": "面接官",
+  "meaning_zh": "面試官",
+  "example_ko": "면접관이 날카로운 질문을 했어요.",
+  "example_zh": "面試官問了尖銳的問題。"
+ },
+ {
+  "id": "v_3205",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "지원하다",
+  "pos": "動詞",
+  "hanja": "志願",
+  "meaning_zh": "應徵、報名",
+  "example_ko": "마케팅 부서에 지원했어요.",
+  "example_zh": "應徵了行銷部門。"
+ },
+ {
+  "id": "v_3206",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "지원자",
+  "pos": "名詞",
+  "hanja": "志願者",
+  "meaning_zh": "應徵者",
+  "example_ko": "이번에는 지원자가 아주 많아요.",
+  "example_zh": "這次應徵者非常多。"
+ },
+ {
+  "id": "v_3207",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "채용",
+  "pos": "名詞",
+  "hanja": "採用",
+  "meaning_zh": "錄用、招募",
+  "example_ko": "신입 사원을 채용하고 있어요.",
+  "example_zh": "正在招募新進員工。"
+ },
+ {
+  "id": "v_3208",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "서류",
+  "pos": "名詞",
+  "hanja": "書類",
+  "meaning_zh": "文件、資料",
+  "example_ko": "필요한 서류를 이메일로 보내세요.",
+  "example_zh": "請用電子郵件寄出需要的文件。"
+ },
+ {
+  "id": "v_3209",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "경력",
+  "pos": "名詞",
+  "hanja": "經歷",
+  "meaning_zh": "經歷、資歷",
+  "example_ko": "삼 년 경력이 있어요.",
+  "example_zh": "有三年的工作經歷。"
+ },
+ {
+  "id": "v_3210",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "신입",
+  "pos": "名詞",
+  "hanja": "新入",
+  "meaning_zh": "新進（員工、生）",
+  "example_ko": "신입 사원 교육이 시작됐어요.",
+  "example_zh": "新進員工培訓開始了。"
+ },
+ {
+  "id": "v_3211",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "학력",
+  "pos": "名詞",
+  "hanja": "學歷",
+  "meaning_zh": "學歷",
+  "example_ko": "요즘은 학력보다 능력을 봐요.",
+  "example_zh": "現在比起學歷更看重能力。"
+ },
+ {
+  "id": "v_3212",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "자격",
+  "pos": "名詞",
+  "hanja": "資格",
+  "meaning_zh": "資格、條件",
+  "example_ko": "지원 자격을 확인하세요.",
+  "example_zh": "請確認應徵資格。"
+ },
+ {
+  "id": "v_3213",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "조건",
+  "pos": "名詞",
+  "hanja": "條件",
+  "meaning_zh": "條件",
+  "example_ko": "근무 조건이 좋아요.",
+  "example_zh": "工作條件很好。"
+ },
+ {
+  "id": "v_3214",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "연봉",
+  "pos": "名詞",
+  "hanja": "年俸",
+  "meaning_zh": "年薪",
+  "example_ko": "연봉 협상을 했어요.",
+  "example_zh": "進行了年薪談判。"
+ },
+ {
+  "id": "v_3215",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "공고",
+  "pos": "名詞",
+  "hanja": "公告",
+  "meaning_zh": "公告、招聘啟事",
+  "example_ko": "채용 공고를 봤어요.",
+  "example_zh": "看到了徵才公告。"
+ },
+ {
+  "id": "v_3216",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "구인",
+  "pos": "名詞",
+  "hanja": "求人",
+  "meaning_zh": "徵人",
+  "example_ko": "구인 광고가 많아요.",
+  "example_zh": "徵人廣告很多。"
+ },
+ {
+  "id": "v_3217",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "구직",
+  "pos": "名詞",
+  "hanja": "求職",
+  "meaning_zh": "求職",
+  "example_ko": "구직 활동을 하고 있어요.",
+  "example_zh": "正在找工作。"
+ },
+ {
+  "id": "v_3218",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "취업난",
+  "pos": "名詞",
+  "hanja": "就業難",
+  "meaning_zh": "就業困難、求職難",
+  "example_ko": "청년 취업난이 심각해요.",
+  "example_zh": "年輕人找工作很困難。"
+ },
+ {
+  "id": "v_3219",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "인턴",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "實習（生）",
+  "example_ko": "방학 동안 인턴으로 일했어요.",
+  "example_zh": "放假期間當實習生。"
+ },
+ {
+  "id": "v_3220",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "정규직",
+  "pos": "名詞",
+  "hanja": "正規職",
+  "meaning_zh": "正職",
+  "example_ko": "정규직으로 채용됐어요.",
+  "example_zh": "以正職錄取了。"
+ },
+ {
+  "id": "v_3221",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "계약직",
+  "pos": "名詞",
+  "hanja": "契約職",
+  "meaning_zh": "約聘人員",
+  "example_ko": "처음에는 계약직으로 일했어요.",
+  "example_zh": "一開始是約聘人員。"
+ },
+ {
+  "id": "v_3222",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "아르바이트",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "打工、兼職",
+  "example_ko": "주말에 카페에서 아르바이트를 해요.",
+  "example_zh": "週末在咖啡廳打工。"
+ },
+ {
+  "id": "v_3223",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "각오",
+  "pos": "名詞",
+  "hanja": "覺悟",
+  "meaning_zh": "決心、覺悟",
+  "example_ko": "열심히 하겠다는 각오를 말했어요.",
+  "example_zh": "說出了會努力的決心。"
+ },
+ {
+  "id": "v_3224",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "포부",
+  "pos": "名詞",
+  "hanja": "抱負",
+  "meaning_zh": "抱負",
+  "example_ko": "입사 후의 포부를 말해 보세요.",
+  "example_zh": "請說說進公司後的抱負。"
+ },
+ {
+  "id": "v_3225",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "인상",
+  "pos": "名詞",
+  "hanja": "印象",
+  "meaning_zh": "印象",
+  "example_ko": "그 사람은 인상이 좋아요.",
+  "example_zh": "那個人給人的印象很好。"
+ },
+ {
+  "id": "v_3226",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "첫인상",
+  "pos": "名詞",
+  "hanja": "印象",
+  "meaning_zh": "第一印象",
+  "example_ko": "면접에서는 첫인상이 중요해요.",
+  "example_zh": "面試時第一印象很重要。"
+ },
+ {
+  "id": "v_3227",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "복장",
+  "pos": "名詞",
+  "hanja": "服裝",
+  "meaning_zh": "服裝、穿著",
+  "example_ko": "면접 복장은 단정해야 해요.",
+  "example_zh": "面試服裝要端正。"
+ },
+ {
+  "id": "v_3228",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "정장",
+  "pos": "名詞",
+  "hanja": "正裝",
+  "meaning_zh": "正式服裝、套裝",
+  "example_ko": "면접 때 정장을 입었어요.",
+  "example_zh": "面試時穿了正式服裝。"
+ },
+ {
+  "id": "v_3229",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "태도",
+  "pos": "名詞",
+  "hanja": "態度",
+  "meaning_zh": "態度",
+  "example_ko": "성실한 태도가 중요해요.",
+  "example_zh": "認真的態度很重要。"
+ },
+ {
+  "id": "v_3230",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "적극적",
+  "pos": "名詞",
+  "hanja": "積極的",
+  "meaning_zh": "積極的",
+  "example_ko": "적극적인 자세로 일해요.",
+  "example_zh": "用積極的態度工作。"
+ },
+ {
+  "id": "v_3231",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "통과하다",
+  "pos": "動詞",
+  "hanja": "通過",
+  "meaning_zh": "通過",
+  "example_ko": "서류 심사를 통과했어요.",
+  "example_zh": "通過了書面審查。"
+ },
+ {
+  "id": "v_3232",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "탈락하다",
+  "pos": "動詞",
+  "hanja": "脫落",
+  "meaning_zh": "落選、被淘汰",
+  "example_ko": "아쉽게도 면접에서 탈락했어요.",
+  "example_zh": "很可惜在面試中落選了。"
+ },
+ {
+  "id": "v_3233",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "최종",
+  "pos": "名詞",
+  "hanja": "最終",
+  "meaning_zh": "最終、最後",
+  "example_ko": "최종 면접까지 갔어요.",
+  "example_zh": "走到了最終面試。"
+ },
+ {
+  "id": "v_3234",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "word": "떨어지다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "落榜；掉落；（價格）下降",
+  "example_ko": "시험에 떨어져서 다시 준비해요.",
+  "example_zh": "考試沒考上，重新準備。"
+ },
+ {
+  "id": "v_3235",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "상사",
+  "pos": "名詞",
+  "hanja": "上司",
+  "meaning_zh": "上司",
+  "example_ko": "상사에게 보고했어요.",
+  "example_zh": "向上司報告了。"
+ },
+ {
+  "id": "v_3236",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "부하",
+  "pos": "名詞",
+  "hanja": "部下",
+  "meaning_zh": "部屬、下屬",
+  "example_ko": "부하 직원을 잘 챙겨요.",
+  "example_zh": "很照顧下屬。"
+ },
+ {
+  "id": "v_3237",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "사장",
+  "pos": "名詞",
+  "hanja": "社長",
+  "meaning_zh": "社長、老闆",
+  "example_ko": "사장님이 회의에 오셨어요.",
+  "example_zh": "社長來參加會議了。"
+ },
+ {
+  "id": "v_3238",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "부장",
+  "pos": "名詞",
+  "hanja": "部長",
+  "meaning_zh": "部長、經理",
+  "example_ko": "부장님께 결재를 받았어요.",
+  "example_zh": "得到了部長的核准。"
+ },
+ {
+  "id": "v_3239",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "과장",
+  "pos": "名詞",
+  "hanja": "課長",
+  "meaning_zh": "課長、科長",
+  "example_ko": "과장님이 출장 중이세요.",
+  "example_zh": "課長正在出差。"
+ },
+ {
+  "id": "v_3240",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "대리",
+  "pos": "名詞",
+  "hanja": "代理",
+  "meaning_zh": "代理（職級）",
+  "example_ko": "김 대리가 이 일을 맡았어요.",
+  "example_zh": "金代理負責這件事。"
+ },
+ {
+  "id": "v_3241",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "사원",
+  "pos": "名詞",
+  "hanja": "社員",
+  "meaning_zh": "職員、員工（基層）",
+  "example_ko": "신입 사원이 세 명 들어왔어요.",
+  "example_zh": "進來了三位新職員。"
+ },
+ {
+  "id": "v_3242",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "팀장",
+  "pos": "名詞",
+  "hanja": "長",
+  "meaning_zh": "組長、團隊主管",
+  "example_ko": "팀장님이 회의를 시작했어요.",
+  "example_zh": "組長開始開會了。"
+ },
+ {
+  "id": "v_3243",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "부서",
+  "pos": "名詞",
+  "hanja": "部署",
+  "meaning_zh": "部門",
+  "example_ko": "어느 부서에서 일해요?",
+  "example_zh": "你在哪個部門工作？"
+ },
+ {
+  "id": "v_3244",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "회의",
+  "pos": "名詞",
+  "hanja": "會議",
+  "meaning_zh": "會議、開會",
+  "example_ko": "오후에 회의가 있어요.",
+  "example_zh": "下午有會議。"
+ },
+ {
+  "id": "v_3245",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "회의실",
+  "pos": "名詞",
+  "hanja": "會議室",
+  "meaning_zh": "會議室",
+  "example_ko": "회의실을 예약했어요.",
+  "example_zh": "預約了會議室。"
+ },
+ {
+  "id": "v_3246",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "보고하다",
+  "pos": "動詞",
+  "hanja": "報告",
+  "meaning_zh": "報告、匯報",
+  "example_ko": "결과를 상사에게 보고했어요.",
+  "example_zh": "把結果報告給上司。"
+ },
+ {
+  "id": "v_3247",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "보고서",
+  "pos": "名詞",
+  "hanja": "報告書",
+  "meaning_zh": "報告書、報告",
+  "example_ko": "보고서를 금요일까지 내야 해요.",
+  "example_zh": "報告要在星期五前交。"
+ },
+ {
+  "id": "v_3248",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "결재",
+  "pos": "名詞",
+  "hanja": "決裁",
+  "meaning_zh": "核准、批示",
+  "example_ko": "부장님 결재가 필요해요.",
+  "example_zh": "需要部長核准。"
+ },
+ {
+  "id": "v_3249",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "업무",
+  "pos": "名詞",
+  "hanja": "業務",
+  "meaning_zh": "業務、工作",
+  "example_ko": "오늘 업무가 많아요.",
+  "example_zh": "今天工作很多。"
+ },
+ {
+  "id": "v_3250",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "담당자",
+  "pos": "名詞",
+  "hanja": "擔當者",
+  "meaning_zh": "負責人",
+  "example_ko": "담당자에게 연락해 주세요.",
+  "example_zh": "請聯絡負責人。"
+ },
+ {
+  "id": "v_3251",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "출장",
+  "pos": "名詞",
+  "hanja": "出張",
+  "meaning_zh": "出差",
+  "example_ko": "다음 주에 부산으로 출장을 가요.",
+  "example_zh": "下週要去釜山出差。"
+ },
+ {
+  "id": "v_3252",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "야근",
+  "pos": "名詞",
+  "hanja": "夜勤",
+  "meaning_zh": "加班（晚上）",
+  "example_ko": "어제 늦게까지 야근했어요.",
+  "example_zh": "昨天加班到很晚。"
+ },
+ {
+  "id": "v_3253",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "회식",
+  "pos": "名詞",
+  "hanja": "會食",
+  "meaning_zh": "（公司）聚餐",
+  "example_ko": "오늘 저녁에 회식이 있어요.",
+  "example_zh": "今晚有公司聚餐。"
+ },
+ {
+  "id": "v_3254",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "거래처",
+  "pos": "名詞",
+  "hanja": "去來處",
+  "meaning_zh": "客戶、往來廠商",
+  "example_ko": "거래처와 미팅이 있어요.",
+  "example_zh": "和客戶有會議。"
+ },
+ {
+  "id": "v_3255",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "마감",
+  "pos": "名詞",
+  "hanja": "磨勘",
+  "meaning_zh": "截止、期限",
+  "example_ko": "원고 마감이 내일이에요.",
+  "example_zh": "稿件截止日是明天。"
+ },
+ {
+  "id": "v_3256",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "기한",
+  "pos": "名詞",
+  "hanja": "期限",
+  "meaning_zh": "期限",
+  "example_ko": "제출 기한을 지켜 주세요.",
+  "example_zh": "請遵守繳交期限。"
+ },
+ {
+  "id": "v_3257",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "처리하다",
+  "pos": "動詞",
+  "hanja": "處理",
+  "meaning_zh": "處理",
+  "example_ko": "급한 일부터 처리하세요.",
+  "example_zh": "請先處理緊急的事。"
+ },
+ {
+  "id": "v_3258",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "지시",
+  "pos": "名詞",
+  "hanja": "指示",
+  "meaning_zh": "指示",
+  "example_ko": "상사의 지시를 따랐어요.",
+  "example_zh": "照上司的指示做了。"
+ },
+ {
+  "id": "v_3259",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "협조",
+  "pos": "名詞",
+  "hanja": "協助",
+  "meaning_zh": "協助、配合",
+  "example_ko": "여러분의 협조 부탁드립니다.",
+  "example_zh": "請大家多多配合。"
+ },
+ {
+  "id": "v_3260",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "프로젝트",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "專案、計畫",
+  "example_ko": "새 프로젝트를 맡았어요.",
+  "example_zh": "負責了新專案。"
+ },
+ {
+  "id": "v_3261",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "사무실",
+  "pos": "名詞",
+  "hanja": "事務室",
+  "meaning_zh": "辦公室",
+  "example_ko": "사무실이 역 근처에 있어요.",
+  "example_zh": "辦公室在車站附近。"
+ },
+ {
+  "id": "v_3262",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "복사하다",
+  "pos": "動詞",
+  "hanja": "複寫",
+  "meaning_zh": "影印、複製",
+  "example_ko": "이 서류를 다섯 장 복사해 주세요.",
+  "example_zh": "請把這份文件影印五份。"
+ },
+ {
+  "id": "v_3263",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "프린터",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "印表機",
+  "example_ko": "프린터에 종이가 없어요.",
+  "example_zh": "印表機沒紙了。"
+ },
+ {
+  "id": "v_3264",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "명함",
+  "pos": "名詞",
+  "hanja": "名銜",
+  "meaning_zh": "名片",
+  "example_ko": "처음 만나서 명함을 주고받았어요.",
+  "example_zh": "初次見面交換了名片。"
+ },
+ {
+  "id": "v_3265",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "직급",
+  "pos": "名詞",
+  "hanja": "職級",
+  "meaning_zh": "職級、職位",
+  "example_ko": "직급에 따라 월급이 달라요.",
+  "example_zh": "薪水依職級而不同。"
+ },
+ {
+  "id": "v_3266",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "승진하다",
+  "pos": "動詞",
+  "hanja": "昇進",
+  "meaning_zh": "升遷、升職",
+  "example_ko": "올해 과장으로 승진했어요.",
+  "example_zh": "今年升為課長。"
+ },
+ {
+  "id": "v_3267",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "근무하다",
+  "pos": "動詞",
+  "hanja": "勤務",
+  "meaning_zh": "上班、任職",
+  "example_ko": "은행에서 근무하고 있어요.",
+  "example_zh": "在銀行上班。"
+ },
+ {
+  "id": "v_3268",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "word": "재택근무",
+  "pos": "名詞",
+  "hanja": "在宅勤務",
+  "meaning_zh": "在家上班、遠距工作",
+  "example_ko": "일주일에 두 번 재택근무를 해요.",
+  "example_zh": "一週在家上班兩次。"
+ },
+ {
+  "id": "v_3269",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "월급",
+  "pos": "名詞",
+  "hanja": "月給",
+  "meaning_zh": "月薪",
+  "example_ko": "오늘이 월급 받는 날이에요.",
+  "example_zh": "今天是領薪水的日子。"
+ },
+ {
+  "id": "v_3270",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "급여",
+  "pos": "名詞",
+  "hanja": "給與",
+  "meaning_zh": "薪資、工資",
+  "example_ko": "급여는 매달 십오 일에 나와요.",
+  "example_zh": "薪資每月十五號發。"
+ },
+ {
+  "id": "v_3271",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "보너스",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "獎金、紅利",
+  "example_ko": "연말에 보너스를 받았어요.",
+  "example_zh": "年底領到了獎金。"
+ },
+ {
+  "id": "v_3272",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "수당",
+  "pos": "名詞",
+  "hanja": "手當",
+  "meaning_zh": "津貼",
+  "example_ko": "야근하면 수당이 나와요.",
+  "example_zh": "加班會有津貼。"
+ },
+ {
+  "id": "v_3273",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "복지",
+  "pos": "名詞",
+  "hanja": "福祉",
+  "meaning_zh": "福利",
+  "example_ko": "이 회사는 복지가 좋아요.",
+  "example_zh": "這家公司福利很好。"
+ },
+ {
+  "id": "v_3274",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "혜택",
+  "pos": "名詞",
+  "hanja": "惠澤",
+  "meaning_zh": "優惠、好處、福利",
+  "example_ko": "직원 할인 혜택이 있어요.",
+  "example_zh": "有員工折扣優惠。"
+ },
+ {
+  "id": "v_3275",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "연차",
+  "pos": "名詞",
+  "hanja": "年次",
+  "meaning_zh": "年假（特休）",
+  "example_ko": "연차를 내고 여행을 갔어요.",
+  "example_zh": "請了特休去旅行。"
+ },
+ {
+  "id": "v_3276",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "병가",
+  "pos": "名詞",
+  "hanja": "病暇",
+  "meaning_zh": "病假",
+  "example_ko": "감기 때문에 병가를 냈어요.",
+  "example_zh": "因為感冒請了病假。"
+ },
+ {
+  "id": "v_3277",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "출산휴가",
+  "pos": "名詞",
+  "hanja": "出産休暇",
+  "meaning_zh": "產假",
+  "example_ko": "다음 달부터 출산휴가예요.",
+  "example_zh": "下個月開始休產假。"
+ },
+ {
+  "id": "v_3278",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "육아휴직",
+  "pos": "名詞",
+  "hanja": "育兒休職",
+  "meaning_zh": "育嬰假",
+  "example_ko": "아빠도 육아휴직을 쓸 수 있어요.",
+  "example_zh": "爸爸也可以請育嬰假。"
+ },
+ {
+  "id": "v_3279",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "휴직",
+  "pos": "名詞",
+  "hanja": "休職",
+  "meaning_zh": "留職停薪",
+  "example_ko": "건강 때문에 휴직했어요.",
+  "example_zh": "因為健康問題留職停薪。"
+ },
+ {
+  "id": "v_3280",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "결근",
+  "pos": "名詞",
+  "hanja": "缺勤",
+  "meaning_zh": "缺勤、曠職",
+  "example_ko": "무단 결근을 하면 안 돼요.",
+  "example_zh": "不可以無故曠職。"
+ },
+ {
+  "id": "v_3281",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "조퇴",
+  "pos": "名詞",
+  "hanja": "早退",
+  "meaning_zh": "早退",
+  "example_ko": "몸이 안 좋아서 조퇴했어요.",
+  "example_zh": "身體不舒服所以早退了。"
+ },
+ {
+  "id": "v_3282",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "사직서",
+  "pos": "名詞",
+  "hanja": "辭職書",
+  "meaning_zh": "辭呈",
+  "example_ko": "사직서를 냈어요.",
+  "example_zh": "遞出了辭呈。"
+ },
+ {
+  "id": "v_3283",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "그만두다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "辭（職）、停止、放棄",
+  "example_ko": "회사를 그만뒀어요.",
+  "example_zh": "辭掉了工作。"
+ },
+ {
+  "id": "v_3284",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "퇴사",
+  "pos": "名詞",
+  "hanja": "退社",
+  "meaning_zh": "離職",
+  "example_ko": "다음 달에 퇴사해요.",
+  "example_zh": "下個月離職。"
+ },
+ {
+  "id": "v_3285",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "이직",
+  "pos": "名詞",
+  "hanja": "移職",
+  "meaning_zh": "轉職、換工作",
+  "example_ko": "더 좋은 회사로 이직했어요.",
+  "example_zh": "跳槽到更好的公司。"
+ },
+ {
+  "id": "v_3286",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "은퇴",
+  "pos": "名詞",
+  "hanja": "隱退",
+  "meaning_zh": "退休、引退",
+  "example_ko": "아버지는 작년에 은퇴하셨어요.",
+  "example_zh": "爸爸去年退休了。"
+ },
+ {
+  "id": "v_3287",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "정년",
+  "pos": "名詞",
+  "hanja": "停年",
+  "meaning_zh": "退休年齡",
+  "example_ko": "정년까지 이 회사에서 일하고 싶어요.",
+  "example_zh": "想在這家公司做到退休。"
+ },
+ {
+  "id": "v_3288",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "연금",
+  "pos": "名詞",
+  "hanja": "年金",
+  "meaning_zh": "年金、退休金（按月領）",
+  "example_ko": "은퇴 후에 연금을 받아요.",
+  "example_zh": "退休後領年金。"
+ },
+ {
+  "id": "v_3289",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "퇴직금",
+  "pos": "名詞",
+  "hanja": "退職金",
+  "meaning_zh": "退職金、離職金",
+  "example_ko": "퇴직금으로 가게를 열었어요.",
+  "example_zh": "用退職金開了店。"
+ },
+ {
+  "id": "v_3290",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "세금",
+  "pos": "名詞",
+  "hanja": "稅金",
+  "meaning_zh": "稅金",
+  "example_ko": "월급에서 세금을 내요.",
+  "example_zh": "從薪水中繳稅。"
+ },
+ {
+  "id": "v_3291",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "공제",
+  "pos": "名詞",
+  "hanja": "控除",
+  "meaning_zh": "扣除",
+  "example_ko": "보험료가 월급에서 공제돼요.",
+  "example_zh": "保險費從薪水中扣除。"
+ },
+ {
+  "id": "v_3292",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "근무시간",
+  "pos": "名詞",
+  "hanja": "勤務時間",
+  "meaning_zh": "工作時間",
+  "example_ko": "근무시간이 너무 길어요.",
+  "example_zh": "工作時間太長了。"
+ },
+ {
+  "id": "v_3293",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "초과근무",
+  "pos": "名詞",
+  "hanja": "超過勤務",
+  "meaning_zh": "超時工作",
+  "example_ko": "이번 달 초과근무가 많았어요.",
+  "example_zh": "這個月超時工作很多。"
+ },
+ {
+  "id": "v_3294",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "노동",
+  "pos": "名詞",
+  "hanja": "勞動",
+  "meaning_zh": "勞動",
+  "example_ko": "노동 시간을 줄여야 해요.",
+  "example_zh": "要減少勞動時間。"
+ },
+ {
+  "id": "v_3295",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "근로자",
+  "pos": "名詞",
+  "hanja": "勤勞者",
+  "meaning_zh": "勞工、受雇者",
+  "example_ko": "근로자의 권리를 지켜야 해요.",
+  "example_zh": "要保障勞工的權利。"
+ },
+ {
+  "id": "v_3296",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "최저임금",
+  "pos": "名詞",
+  "hanja": "最低賃金",
+  "meaning_zh": "最低工資",
+  "example_ko": "최저임금이 올랐어요.",
+  "example_zh": "最低工資調漲了。"
+ },
+ {
+  "id": "v_3297",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "임금",
+  "pos": "名詞",
+  "hanja": "賃金",
+  "meaning_zh": "工資、薪資",
+  "example_ko": "임금을 제때 받지 못했어요.",
+  "example_zh": "沒有準時領到工資。"
+ },
+ {
+  "id": "v_3298",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "월급날",
+  "pos": "名詞",
+  "hanja": "月給",
+  "meaning_zh": "發薪日",
+  "example_ko": "월급날에 맛있는 걸 먹어요.",
+  "example_zh": "發薪日吃好吃的。"
+ },
+ {
+  "id": "v_3299",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "식대",
+  "pos": "名詞",
+  "hanja": "食代",
+  "meaning_zh": "伙食費（補助）",
+  "example_ko": "회사에서 식대가 나와요.",
+  "example_zh": "公司有伙食補助。"
+ },
+ {
+  "id": "v_3300",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "성과",
+  "pos": "名詞",
+  "hanja": "成果",
+  "meaning_zh": "成果、績效",
+  "example_ko": "성과에 따라 보너스를 줘요.",
+  "example_zh": "依績效發獎金。"
+ },
+ {
+  "id": "v_3301",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "평가",
+  "pos": "名詞",
+  "hanja": "評價",
+  "meaning_zh": "評價、考核",
+  "example_ko": "연말에 업무 평가가 있어요.",
+  "example_zh": "年底有工作考核。"
+ },
+ {
+  "id": "v_3302",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "word": "연말정산",
+  "pos": "名詞",
+  "hanja": "年末精算",
+  "meaning_zh": "年終報稅（所得稅結算）",
+  "example_ko": "연말정산으로 세금을 돌려받았어요.",
+  "example_zh": "年終報稅退回了稅金。"
+ },
+ {
+  "id": "v_3303",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "한복",
+  "pos": "名詞",
+  "hanja": "韓服",
+  "meaning_zh": "韓服",
+  "example_ko": "설날에 한복을 입었어요.",
+  "example_zh": "春節穿了韓服。"
+ },
+ {
+  "id": "v_3304",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "풍습",
+  "pos": "名詞",
+  "hanja": "風習",
+  "meaning_zh": "風俗",
+  "example_ko": "나라마다 풍습이 달라요.",
+  "example_zh": "每個國家的風俗都不同。"
+ },
+ {
+  "id": "v_3305",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "관습",
+  "pos": "名詞",
+  "hanja": "慣習",
+  "meaning_zh": "習俗、慣例",
+  "example_ko": "오래된 관습을 지켜요.",
+  "example_zh": "遵守古老的習俗。"
+ },
+ {
+  "id": "v_3306",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "문화재",
+  "pos": "名詞",
+  "hanja": "文化財",
+  "meaning_zh": "文化資產、文物",
+  "example_ko": "이 절은 중요한 문화재예요.",
+  "example_zh": "這座寺廟是重要的文化資產。"
+ },
+ {
+  "id": "v_3307",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "제사",
+  "pos": "名詞",
+  "hanja": "祭祀",
+  "meaning_zh": "祭祀",
+  "example_ko": "할아버지 제사를 지냈어요.",
+  "example_zh": "祭拜了爺爺。"
+ },
+ {
+  "id": "v_3308",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "조상",
+  "pos": "名詞",
+  "hanja": "祖上",
+  "meaning_zh": "祖先",
+  "example_ko": "조상께 감사하는 마음을 가져요.",
+  "example_zh": "對祖先懷有感謝之心。"
+ },
+ {
+  "id": "v_3309",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "효도",
+  "pos": "名詞",
+  "hanja": "孝道",
+  "meaning_zh": "孝順、孝道",
+  "example_ko": "부모님께 효도해야 해요.",
+  "example_zh": "要孝順父母。"
+ },
+ {
+  "id": "v_3310",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "경로",
+  "pos": "名詞",
+  "hanja": "敬老",
+  "meaning_zh": "敬老",
+  "example_ko": "경로 사상이 남아 있어요.",
+  "example_zh": "敬老的觀念還保留著。"
+ },
+ {
+  "id": "v_3311",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "웃어른",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "長輩、尊長",
+  "example_ko": "웃어른께 존댓말을 써요.",
+  "example_zh": "對長輩說敬語。"
+ },
+ {
+  "id": "v_3312",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "큰절",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "大禮（跪拜）",
+  "example_ko": "설날에 할머니께 큰절을 했어요.",
+  "example_zh": "春節向奶奶行了大禮。"
+ },
+ {
+  "id": "v_3313",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "윷놀이",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "擲柶（傳統棋盤遊戲）",
+  "example_ko": "설날에 가족과 윷놀이를 해요.",
+  "example_zh": "春節和家人玩擲柶。"
+ },
+ {
+  "id": "v_3314",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "제기차기",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "踢毽子",
+  "example_ko": "아이들이 제기차기를 해요.",
+  "example_zh": "孩子們在踢毽子。"
+ },
+ {
+  "id": "v_3315",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "연날리기",
+  "pos": "名詞",
+  "hanja": "鳶",
+  "meaning_zh": "放風箏",
+  "example_ko": "바람 부는 날에 연날리기를 했어요.",
+  "example_zh": "颳風的日子放了風箏。"
+ },
+ {
+  "id": "v_3316",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "널뛰기",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "跳板（傳統遊戲）",
+  "example_ko": "널뛰기는 여자들의 전통 놀이예요.",
+  "example_zh": "跳板是女性的傳統遊戲。"
+ },
+ {
+  "id": "v_3317",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "씨름",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "韓式摔角",
+  "example_ko": "씨름 대회를 구경했어요.",
+  "example_zh": "觀看了韓式摔角比賽。"
+ },
+ {
+  "id": "v_3318",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "탈춤",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "假面舞",
+  "example_ko": "안동에서 탈춤 공연을 봤어요.",
+  "example_zh": "在安東看了假面舞表演。"
+ },
+ {
+  "id": "v_3319",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "판소리",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "盤索里（說唱藝術）",
+  "example_ko": "판소리는 한 사람이 노래하는 예술이에요.",
+  "example_zh": "盤索里是一人演唱的藝術。"
+ },
+ {
+  "id": "v_3320",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "사물놀이",
+  "pos": "名詞",
+  "hanja": "四物",
+  "meaning_zh": "四物打擊樂",
+  "example_ko": "사물놀이 소리가 신나요.",
+  "example_zh": "四物打擊樂的聲音很熱鬧。"
+ },
+ {
+  "id": "v_3321",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "국악",
+  "pos": "名詞",
+  "hanja": "國樂",
+  "meaning_zh": "韓國傳統音樂",
+  "example_ko": "국악 공연을 처음 봤어요.",
+  "example_zh": "第一次看韓國傳統音樂表演。"
+ },
+ {
+  "id": "v_3322",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "장구",
+  "pos": "名詞",
+  "hanja": "杖鼓",
+  "meaning_zh": "長鼓",
+  "example_ko": "장구를 치는 법을 배웠어요.",
+  "example_zh": "學了打長鼓。"
+ },
+ {
+  "id": "v_3323",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "부채",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "扇子",
+  "example_ko": "부채를 들고 춤을 춰요.",
+  "example_zh": "拿著扇子跳舞。"
+ },
+ {
+  "id": "v_3324",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "김장",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "醃過冬泡菜",
+  "example_ko": "김장하는 날에 온 가족이 모여요.",
+  "example_zh": "醃泡菜那天全家人都會聚在一起。"
+ },
+ {
+  "id": "v_3325",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "장독",
+  "pos": "名詞",
+  "hanja": "醬",
+  "meaning_zh": "醬缸",
+  "example_ko": "마당에 장독이 많아요.",
+  "example_zh": "院子裡有很多醬缸。"
+ },
+ {
+  "id": "v_3326",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "한과",
+  "pos": "名詞",
+  "hanja": "韓菓",
+  "meaning_zh": "韓菓（傳統點心）",
+  "example_ko": "명절 선물로 한과를 샀어요.",
+  "example_zh": "買了韓菓當節日禮物。"
+ },
+ {
+  "id": "v_3327",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "막걸리",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "馬格利米酒",
+  "example_ko": "비 오는 날에는 파전과 막걸리를 먹어요.",
+  "example_zh": "下雨天吃蔥煎餅配米酒。"
+ },
+ {
+  "id": "v_3328",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "단오",
+  "pos": "名詞",
+  "hanja": "端午",
+  "meaning_zh": "端午節",
+  "example_ko": "단오에는 그네를 타요.",
+  "example_zh": "端午節會盪鞦韆。"
+ },
+ {
+  "id": "v_3329",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "정월대보름",
+  "pos": "名詞",
+  "hanja": "正月大",
+  "meaning_zh": "元宵節（正月十五）",
+  "example_ko": "정월대보름에 땅콩을 깨 먹어요.",
+  "example_zh": "元宵節會咬開花生來吃。"
+ },
+ {
+  "id": "v_3330",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "양반",
+  "pos": "名詞",
+  "hanja": "兩班",
+  "meaning_zh": "兩班（朝鮮貴族階級）",
+  "example_ko": "양반은 조선 시대의 귀족이에요.",
+  "example_zh": "兩班是朝鮮時代的貴族。"
+ },
+ {
+  "id": "v_3331",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "조선",
+  "pos": "名詞",
+  "hanja": "朝鮮",
+  "meaning_zh": "朝鮮（王朝）",
+  "example_ko": "경복궁은 조선 시대의 궁이에요.",
+  "example_zh": "景福宮是朝鮮時代的宮殿。"
+ },
+ {
+  "id": "v_3332",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "왕",
+  "pos": "名詞",
+  "hanja": "王",
+  "meaning_zh": "國王、王",
+  "example_ko": "세종대왕은 한글을 만든 왕이에요.",
+  "example_zh": "世宗大王是創造韓文的國王。"
+ },
+ {
+  "id": "v_3333",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "예절",
+  "pos": "名詞",
+  "hanja": "禮節",
+  "meaning_zh": "禮節",
+  "example_ko": "식사 예절을 배웠어요.",
+  "example_zh": "學了用餐禮節。"
+ },
+ {
+  "id": "v_3334",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "존경하다",
+  "pos": "動詞",
+  "hanja": "尊敬",
+  "meaning_zh": "尊敬",
+  "example_ko": "저는 부모님을 존경해요.",
+  "example_zh": "我尊敬我的父母。"
+ },
+ {
+  "id": "v_3335",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "전래동화",
+  "pos": "名詞",
+  "hanja": "傳來童話",
+  "meaning_zh": "傳統童話、民間故事",
+  "example_ko": "할머니가 전래동화를 읽어 주셨어요.",
+  "example_zh": "奶奶唸了傳統童話給我聽。"
+ },
+ {
+  "id": "v_3336",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "word": "계승하다",
+  "pos": "動詞",
+  "hanja": "繼承",
+  "meaning_zh": "傳承、繼承",
+  "example_ko": "전통문화를 계승해야 해요.",
+  "example_zh": "要傳承傳統文化。"
+ },
+ {
+  "id": "v_3337",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "발효",
+  "pos": "名詞",
+  "hanja": "醱酵",
+  "meaning_zh": "發酵",
+  "example_ko": "김치는 발효 음식이에요.",
+  "example_zh": "泡菜是發酵食物。"
+ },
+ {
+  "id": "v_3338",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "발효식품",
+  "pos": "名詞",
+  "hanja": "醱酵食品",
+  "meaning_zh": "發酵食品",
+  "example_ko": "된장은 대표적인 발효식품이에요.",
+  "example_zh": "大醬是代表性的發酵食品。"
+ },
+ {
+  "id": "v_3339",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "보양식",
+  "pos": "名詞",
+  "hanja": "補養食",
+  "meaning_zh": "補身食物",
+  "example_ko": "여름에 보양식을 먹어요.",
+  "example_zh": "夏天吃補身的食物。"
+ },
+ {
+  "id": "v_3340",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "영양소",
+  "pos": "名詞",
+  "hanja": "營養素",
+  "meaning_zh": "營養素",
+  "example_ko": "다양한 영양소가 필요해요.",
+  "example_zh": "需要各種營養素。"
+ },
+ {
+  "id": "v_3341",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "단백질",
+  "pos": "名詞",
+  "hanja": "蛋白質",
+  "meaning_zh": "蛋白質",
+  "example_ko": "계란에는 단백질이 많아요.",
+  "example_zh": "雞蛋含有很多蛋白質。"
+ },
+ {
+  "id": "v_3342",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "탄수화물",
+  "pos": "名詞",
+  "hanja": "炭水化物",
+  "meaning_zh": "碳水化合物",
+  "example_ko": "밥과 빵은 탄수화물이에요.",
+  "example_zh": "飯和麵包是碳水化合物。"
+ },
+ {
+  "id": "v_3343",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "지방",
+  "pos": "名詞",
+  "hanja": "脂肪",
+  "meaning_zh": "脂肪",
+  "example_ko": "지방이 많은 음식은 줄이세요.",
+  "example_zh": "請少吃高脂肪的食物。"
+ },
+ {
+  "id": "v_3344",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "칼로리",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "卡路里、熱量",
+  "example_ko": "이 케이크는 칼로리가 높아요.",
+  "example_zh": "這個蛋糕熱量很高。"
+ },
+ {
+  "id": "v_3345",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "채식",
+  "pos": "名詞",
+  "hanja": "菜食",
+  "meaning_zh": "素食、吃素",
+  "example_ko": "요즘 채식을 하고 있어요.",
+  "example_zh": "最近在吃素。"
+ },
+ {
+  "id": "v_3346",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "채식주의자",
+  "pos": "名詞",
+  "hanja": "菜食主義者",
+  "meaning_zh": "素食者",
+  "example_ko": "제 친구는 채식주의자예요.",
+  "example_zh": "我朋友是素食者。"
+ },
+ {
+  "id": "v_3347",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "균형",
+  "pos": "名詞",
+  "hanja": "均衡",
+  "meaning_zh": "均衡、平衡",
+  "example_ko": "영양의 균형이 중요해요.",
+  "example_zh": "營養均衡很重要。"
+ },
+ {
+  "id": "v_3348",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "소화",
+  "pos": "名詞",
+  "hanja": "消化",
+  "meaning_zh": "消化",
+  "example_ko": "소화가 잘 안 돼요.",
+  "example_zh": "消化不太好。"
+ },
+ {
+  "id": "v_3349",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "면역력",
+  "pos": "名詞",
+  "hanja": "免疫力",
+  "meaning_zh": "免疫力",
+  "example_ko": "면역력을 높이려면 잘 자야 해요.",
+  "example_zh": "想提高免疫力就要睡好。"
+ },
+ {
+  "id": "v_3350",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "유산균",
+  "pos": "名詞",
+  "hanja": "乳酸菌",
+  "meaning_zh": "乳酸菌",
+  "example_ko": "요구르트에 유산균이 많아요.",
+  "example_zh": "優格裡有很多乳酸菌。"
+ },
+ {
+  "id": "v_3351",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "식이섬유",
+  "pos": "名詞",
+  "hanja": "食餌纖維",
+  "meaning_zh": "膳食纖維",
+  "example_ko": "채소에는 식이섬유가 풍부해요.",
+  "example_zh": "蔬菜含有豐富的膳食纖維。"
+ },
+ {
+  "id": "v_3352",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "가공식품",
+  "pos": "名詞",
+  "hanja": "加工食品",
+  "meaning_zh": "加工食品",
+  "example_ko": "가공식품을 너무 많이 먹지 마세요.",
+  "example_zh": "不要吃太多加工食品。"
+ },
+ {
+  "id": "v_3353",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "인스턴트",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "即食（食品）",
+  "example_ko": "인스턴트 음식은 간편해요.",
+  "example_zh": "即食食品很方便。"
+ },
+ {
+  "id": "v_3354",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "패스트푸드",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "速食",
+  "example_ko": "패스트푸드는 몸에 안 좋아요.",
+  "example_zh": "速食對身體不好。"
+ },
+ {
+  "id": "v_3355",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "유기농",
+  "pos": "名詞",
+  "hanja": "有機農",
+  "meaning_zh": "有機",
+  "example_ko": "유기농 채소를 샀어요.",
+  "example_zh": "買了有機蔬菜。"
+ },
+ {
+  "id": "v_3356",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "제철",
+  "pos": "名詞",
+  "hanja": "節",
+  "meaning_zh": "當季",
+  "example_ko": "제철 과일이 제일 맛있어요.",
+  "example_zh": "當季水果最好吃。"
+ },
+ {
+  "id": "v_3357",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "신선하다",
+  "pos": "形容詞",
+  "hanja": "新鮮",
+  "meaning_zh": "新鮮",
+  "example_ko": "이 생선은 아주 신선해요.",
+  "example_zh": "這條魚很新鮮。"
+ },
+ {
+  "id": "v_3358",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "자극적",
+  "pos": "名詞",
+  "hanja": "刺戟的",
+  "meaning_zh": "刺激的（重口味）",
+  "example_ko": "자극적인 음식은 위에 안 좋아요.",
+  "example_zh": "重口味的食物對胃不好。"
+ },
+ {
+  "id": "v_3359",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "담백하다",
+  "pos": "形容詞",
+  "hanja": "淡白",
+  "meaning_zh": "清淡（不油膩）",
+  "example_ko": "이 국은 맛이 담백해요.",
+  "example_zh": "這碗湯味道很清淡。"
+ },
+ {
+  "id": "v_3360",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "섭취하다",
+  "pos": "動詞",
+  "hanja": "攝取",
+  "meaning_zh": "攝取",
+  "example_ko": "물을 충분히 섭취하세요.",
+  "example_zh": "請攝取足夠的水分。"
+ },
+ {
+  "id": "v_3361",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "골고루",
+  "pos": "副詞",
+  "hanja": null,
+  "meaning_zh": "均衡地、各樣都",
+  "example_ko": "음식을 골고루 먹어야 해요.",
+  "example_zh": "食物要各樣都吃。"
+ },
+ {
+  "id": "v_3362",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "식단",
+  "pos": "名詞",
+  "hanja": "食單",
+  "meaning_zh": "（飲食）菜單、餐單",
+  "example_ko": "다이어트 식단을 짰어요.",
+  "example_zh": "排了減肥餐單。"
+ },
+ {
+  "id": "v_3363",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "끼니",
+  "pos": "名詞",
+  "hanja": null,
+  "meaning_zh": "一餐、頓",
+  "example_ko": "바빠서 끼니를 거를 때가 많아요.",
+  "example_zh": "因為很忙，常常沒吃飯。"
+ },
+ {
+  "id": "v_3364",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "거르다",
+  "pos": "動詞",
+  "hanja": null,
+  "meaning_zh": "（餐）不吃、略過；過濾",
+  "example_ko": "아침을 거르지 마세요.",
+  "example_zh": "不要不吃早餐。"
+ },
+ {
+  "id": "v_3365",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "한약",
+  "pos": "名詞",
+  "hanja": "韓藥",
+  "meaning_zh": "中藥（韓藥）",
+  "example_ko": "몸이 약해서 한약을 먹어요.",
+  "example_zh": "身體虛弱，所以吃中藥。"
+ },
+ {
+  "id": "v_3366",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "한의원",
+  "pos": "名詞",
+  "hanja": "韓醫院",
+  "meaning_zh": "韓醫診所（中醫診所）",
+  "example_ko": "허리가 아파서 한의원에 갔어요.",
+  "example_zh": "腰痛去了韓醫診所。"
+ },
+ {
+  "id": "v_3367",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "체질",
+  "pos": "名詞",
+  "hanja": "體質",
+  "meaning_zh": "體質",
+  "example_ko": "사람마다 체질이 달라요.",
+  "example_zh": "每個人體質都不同。"
+ },
+ {
+  "id": "v_3368",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "보약",
+  "pos": "名詞",
+  "hanja": "補藥",
+  "meaning_zh": "補藥",
+  "example_ko": "겨울에 보약을 지어 먹었어요.",
+  "example_zh": "冬天抓了補藥來吃。"
+ },
+ {
+  "id": "v_3369",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "식욕",
+  "pos": "名詞",
+  "hanja": "食慾",
+  "meaning_zh": "食慾",
+  "example_ko": "요즘 식욕이 없어요.",
+  "example_zh": "最近沒有食慾。"
+ },
+ {
+  "id": "v_3370",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "word": "약재",
+  "pos": "名詞",
+  "hanja": "藥材",
+  "meaning_zh": "藥材",
+  "example_ko": "삼계탕에 여러 약재를 넣어요.",
+  "example_zh": "人蔘雞湯裡會放各種藥材。"
  }
 ];
 
@@ -36096,6 +37966,1426 @@ const READ_ARTICLES = [
     "explanation": "-아/어도 表示「即使…也」，加上 아무리 強調「不管多麼…」：아무리 바빠도 공부해요（再怎麼忙也讀書）。接法和 -아요/어요 一樣：바쁘다 → 바빠도、먹다 → 먹어도、하다 → 해도。",
     "extra_example_ko": "아무리 피곤해도 숙제는 해야 해요.",
     "extra_example_zh": "再怎麼累也得寫作業。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_301",
+  "level": 3,
+  "topic": "求職面試與履歷準備",
+  "title_ko": "나의 취업 준비",
+  "title_zh": "我的求職準備",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": null,
+    "ko": "대학교 졸업을 앞두고 요즘 취업 준비로 정말 바쁘다.",
+    "zh": "面臨大學畢業，最近忙著準備找工作。",
+    "target_words": [
+     {
+      "surface": "대학교",
+      "lemma": "대학교",
+      "vocab_id": "v_1274"
+     },
+     {
+      "surface": "졸업을",
+      "lemma": "졸업",
+      "vocab_id": "v_2669"
+     },
+     {
+      "surface": "앞두고",
+      "lemma": "앞두다",
+      "vocab_id": "new_01"
+     },
+     {
+      "surface": "요즘",
+      "lemma": "요즘",
+      "vocab_id": "v_1833"
+     },
+     {
+      "surface": "취업",
+      "lemma": "취업",
+      "vocab_id": "v_3084"
+     },
+     {
+      "surface": "정말",
+      "lemma": "정말",
+      "vocab_id": "v_3106"
+     },
+     {
+      "surface": "바쁘다",
+      "lemma": "바쁘다",
+      "vocab_id": "v_1690"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 2,
+    "speaker": null,
+    "ko": "이력서와 자기소개서를 쓰느라고 밤을 새운 날도 많았다.",
+    "zh": "為了寫履歷和自傳，熬夜的日子也很多。",
+    "target_words": [
+     {
+      "surface": "이력서와",
+      "lemma": "이력서",
+      "vocab_id": "v_3201"
+     },
+     {
+      "surface": "자기소개서를",
+      "lemma": "자기소개서",
+      "vocab_id": "v_3202"
+     },
+     {
+      "surface": "쓰느라고",
+      "lemma": "쓰다",
+      "vocab_id": "v_1756"
+     },
+     {
+      "surface": "날도",
+      "lemma": "날",
+      "vocab_id": "v_1577"
+     },
+     {
+      "surface": "많았다",
+      "lemma": "많다",
+      "vocab_id": "v_1785"
+     }
+    ],
+    "grammar_ids": [
+     "g_301"
+    ]
+   },
+   {
+    "sentence_index": 3,
+    "speaker": null,
+    "ko": "지난주에는 원하던 회사의 서류 심사를 통과해서 면접을 보게 되었다.",
+    "zh": "上週通過了理想公司的書面審查，得到面試的機會。",
+    "target_words": [
+     {
+      "surface": "회사의",
+      "lemma": "회사",
+      "vocab_id": "v_1033"
+     },
+     {
+      "surface": "서류",
+      "lemma": "서류",
+      "vocab_id": "v_3208"
+     },
+     {
+      "surface": "통과해서",
+      "lemma": "통과하다",
+      "vocab_id": "v_3231"
+     },
+     {
+      "surface": "면접을",
+      "lemma": "면접",
+      "vocab_id": "v_3203"
+     },
+     {
+      "surface": "보게",
+      "lemma": "보다",
+      "vocab_id": "v_1753"
+     },
+     {
+      "surface": "되었다",
+      "lemma": "되다",
+      "vocab_id": "v_1743"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": null,
+    "ko": "면접에서 대답을 잘 못 할까 봐 친구와 여러 번 연습했다.",
+    "zh": "怕面試時答不好，和朋友練習了好幾次。",
+    "target_words": [
+     {
+      "surface": "면접에서",
+      "lemma": "면접",
+      "vocab_id": "v_3203"
+     },
+     {
+      "surface": "친구와",
+      "lemma": "친구",
+      "vocab_id": "v_1056"
+     },
+     {
+      "surface": "연습했다",
+      "lemma": "연습하다",
+      "vocab_id": "v_2701"
+     }
+    ],
+    "grammar_ids": [
+     "g_302"
+    ]
+   },
+   {
+    "sentence_index": 5,
+    "speaker": null,
+    "ko": "면접관은 나의 경력과 장점을 물었고, 나는 솔직하고 진솔하게 대답했다.",
+    "zh": "面試官問了我的經歷和優點，我坦率而真誠地回答了。",
+    "target_words": [
+     {
+      "surface": "면접관은",
+      "lemma": "면접관",
+      "vocab_id": "v_3204"
+     },
+     {
+      "surface": "경력과",
+      "lemma": "경력",
+      "vocab_id": "v_3209"
+     },
+     {
+      "surface": "장점을",
+      "lemma": "장점",
+      "vocab_id": "v_2559"
+     },
+     {
+      "surface": "물었고",
+      "lemma": "묻다",
+      "vocab_id": "v_1297"
+     },
+     {
+      "surface": "솔직하고",
+      "lemma": "솔직하다",
+      "vocab_id": "v_2538"
+     },
+     {
+      "surface": "진솔하게",
+      "lemma": "진솔하다",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "대답했다",
+      "lemma": "대답하다",
+      "vocab_id": "v_1160"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 6,
+    "speaker": null,
+    "ko": "결과는 아직 모르지만 최선을 다했으니 후회는 없다.",
+    "zh": "雖然還不知道結果，但我已經盡力了，所以不後悔。",
+    "target_words": [
+     {
+      "surface": "아직",
+      "lemma": "아직",
+      "vocab_id": "v_1835"
+     },
+     {
+      "surface": "모르지만",
+      "lemma": "모르다",
+      "vocab_id": "v_1162"
+     },
+     {
+      "surface": "없다",
+      "lemma": "없다",
+      "vocab_id": "v_1063"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 4,
+    "word": "앞두다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "面臨、在…前夕"
+   },
+   {
+    "id": "new_02",
+    "level": 4,
+    "word": "진솔하다",
+    "pos": "形容詞",
+    "hanja": "眞率",
+    "meaning_zh": "真誠坦率"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_301",
+    "pattern": "動詞語幹 + -느라고",
+    "meaning": "因為忙著…（所以沒能／很累）",
+    "explanation": "前面的動作花了時間或精力，造成後面不好的結果：쓰느라고 밤을 샜다（為了寫而熬夜）、게임하느라고 숙제를 못 했어요（忙著打電動沒寫作業）。不管有沒有收音都接 -느라고；前後主詞要一樣，前面不加過去式，也不能接命令或提議。",
+    "extra_example_ko": "아침에 준비하느라고 밥을 못 먹었어요.",
+    "extra_example_zh": "早上忙著準備，沒吃早餐。"
+   },
+   {
+    "grammar_id": "g_302",
+    "pattern": "動詞／形容詞語幹 + -(으)ㄹ까 봐",
+    "meaning": "怕會…、擔心…（所以）",
+    "explanation": "擔心某件事發生，所以做了後面的動作，或表達這份擔心：잘 못 할까 봐 연습했다（怕做不好而練習）、늦을까 봐 택시를 탔어요（怕遲到而搭計程車）。沒有收音接 -ㄹ까 봐，有收音接 -을까 봐。後面常接 걱정이다、-았/었어요。",
+    "extra_example_ko": "비가 올까 봐 우산을 가져왔어요.",
+    "extra_example_zh": "怕會下雨，所以帶了傘。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_302",
+  "level": 3,
+  "topic": "職場階級與辦公室日常",
+  "title_ko": "바쁜 사무실",
+  "title_zh": "忙碌的辦公室",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": "팀장",
+    "ko": "김 대리, 오늘 오후 회의 자료는 다 준비됐어요?",
+    "zh": "金代理，今天下午的會議資料都準備好了嗎？",
+    "target_words": [
+     {
+      "surface": "대리",
+      "lemma": "대리",
+      "vocab_id": "v_3240"
+     },
+     {
+      "surface": "오늘",
+      "lemma": "오늘",
+      "vocab_id": "v_1817"
+     },
+     {
+      "surface": "오후",
+      "lemma": "오후",
+      "vocab_id": "v_1123"
+     },
+     {
+      "surface": "회의",
+      "lemma": "회의",
+      "vocab_id": "v_3244"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 2,
+    "speaker": "대리",
+    "ko": "죄송합니다. 아침에 프린터가 고장 나는 바람에 아직 복사를 못 했습니다.",
+    "zh": "很抱歉，早上印表機突然壞了，還沒影印。",
+    "target_words": [
+     {
+      "surface": "아침에",
+      "lemma": "아침",
+      "vocab_id": "v_1118"
+     },
+     {
+      "surface": "프린터가",
+      "lemma": "프린터",
+      "vocab_id": "v_3263"
+     },
+     {
+      "surface": "아직",
+      "lemma": "아직",
+      "vocab_id": "v_1835"
+     }
+    ],
+    "grammar_ids": [
+     "g_303"
+    ]
+   },
+   {
+    "sentence_index": 3,
+    "speaker": "팀장",
+    "ko": "그럼 거래처에 보낼 보고서부터 처리하고 나서 회의실로 오세요.",
+    "zh": "那先把要寄給客戶的報告處理完，再到會議室來。",
+    "target_words": [
+     {
+      "surface": "그럼",
+      "lemma": "그럼",
+      "vocab_id": "v_1843"
+     },
+     {
+      "surface": "거래처에",
+      "lemma": "거래처",
+      "vocab_id": "v_3254"
+     },
+     {
+      "surface": "보낼",
+      "lemma": "보내다",
+      "vocab_id": "v_1720"
+     },
+     {
+      "surface": "보고서부터",
+      "lemma": "보고서",
+      "vocab_id": "v_3247"
+     },
+     {
+      "surface": "처리하고",
+      "lemma": "처리하다",
+      "vocab_id": "v_3257"
+     },
+     {
+      "surface": "회의실로",
+      "lemma": "회의실",
+      "vocab_id": "v_3245"
+     }
+    ],
+    "grammar_ids": [
+     "g_304"
+    ]
+   },
+   {
+    "sentence_index": 4,
+    "speaker": "대리",
+    "ko": "네, 마감이 오늘이라서 점심 전까지 차질 없이 끝내겠습니다.",
+    "zh": "好的，今天截止，我會在午餐前順利完成。",
+    "target_words": [
+     {
+      "surface": "네",
+      "lemma": "네",
+      "vocab_id": "v_1007"
+     },
+     {
+      "surface": "마감이",
+      "lemma": "마감",
+      "vocab_id": "v_3255"
+     },
+     {
+      "surface": "오늘이라서",
+      "lemma": "오늘",
+      "vocab_id": "v_1817"
+     },
+     {
+      "surface": "점심",
+      "lemma": "점심",
+      "vocab_id": "v_1119"
+     },
+     {
+      "surface": "전까지",
+      "lemma": "전",
+      "vocab_id": "v_1846"
+     },
+     {
+      "surface": "차질",
+      "lemma": "차질",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "끝내겠습니다",
+      "lemma": "끝내다",
+      "vocab_id": "v_1781"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 5,
+    "speaker": "팀장",
+    "ko": "그리고 다음 주 부산 출장은 박 과장님이 가실 거예요.",
+    "zh": "還有，下週的釜山出差由朴課長去。",
+    "target_words": [
+     {
+      "surface": "그리고",
+      "lemma": "그리고",
+      "vocab_id": "v_1839"
+     },
+     {
+      "surface": "다음",
+      "lemma": "다음",
+      "vocab_id": "v_1827"
+     },
+     {
+      "surface": "주",
+      "lemma": "주",
+      "vocab_id": "v_1096"
+     },
+     {
+      "surface": "출장은",
+      "lemma": "출장",
+      "vocab_id": "v_3251"
+     },
+     {
+      "surface": "과장님이",
+      "lemma": "과장",
+      "vocab_id": "v_3239"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 6,
+    "speaker": "대리",
+    "ko": "알겠습니다. 오늘은 야근하더라도 업무를 다 마무리하겠습니다.",
+    "zh": "知道了。今天就算加班也會把工作全部收尾。",
+    "target_words": [
+     {
+      "surface": "오늘은",
+      "lemma": "오늘",
+      "vocab_id": "v_1817"
+     },
+     {
+      "surface": "야근",
+      "lemma": "야근",
+      "vocab_id": "v_3252"
+     },
+     {
+      "surface": "업무를",
+      "lemma": "업무",
+      "vocab_id": "v_3249"
+     },
+     {
+      "surface": "다",
+      "lemma": "다",
+      "vocab_id": "v_1472"
+     },
+     {
+      "surface": "마무리하겠습니다",
+      "lemma": "마무리하다",
+      "vocab_id": "new_01"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 4,
+    "word": "마무리하다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "收尾、完成最後工作"
+   },
+   {
+    "id": "new_02",
+    "level": 4,
+    "word": "차질",
+    "pos": "名詞",
+    "hanja": "蹉跌",
+    "meaning_zh": "差錯、延誤（차질 없이：順利無誤地）"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_303",
+    "pattern": "動詞語幹 + -는 바람에",
+    "meaning": "因為（突然發生）…，結果…",
+    "explanation": "說明意料之外的原因造成了不好的結果：프린터가 고장 나는 바람에 복사를 못 했다（因為印表機突然壞了，沒能影印）。不管有沒有收音都接 -는 바람에，時態放在後半句。常用來解釋、找理由，後面不能接命令或提議。",
+    "extra_example_ko": "늦잠을 자는 바람에 지각했어요.",
+    "extra_example_zh": "因為睡過頭而遲到了。"
+   },
+   {
+    "grammar_id": "g_304",
+    "pattern": "動詞語幹 + -고 나서",
+    "meaning": "做完…之後（再）",
+    "explanation": "強調前一個動作完全結束後才做下一個：처리하고 나서 오세요（處理完再過來）。不管有沒有收音都接 -고 나서。和 -(으)ㄴ 후에 意思接近，但 -고 나서 更強調「做完」這件事。",
+    "extra_example_ko": "밥을 먹고 나서 약을 드세요.",
+    "extra_example_zh": "吃完飯之後再吃藥。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_303",
+  "level": 3,
+  "topic": "薪資福利與休假制度",
+  "title_ko": "월급보다 중요한 것",
+  "title_zh": "比薪水更重要的事",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": null,
+    "ko": "직장을 고를 때 월급만큼 중요한 것이 복지이다.",
+    "zh": "選擇工作時，和薪水一樣重要的是福利。",
+    "target_words": [
+     {
+      "surface": "직장을",
+      "lemma": "직장",
+      "vocab_id": "v_3083"
+     },
+     {
+      "surface": "고를",
+      "lemma": "고르다",
+      "vocab_id": "v_1469"
+     },
+     {
+      "surface": "월급만큼",
+      "lemma": "월급",
+      "vocab_id": "v_3269"
+     },
+     {
+      "surface": "중요한",
+      "lemma": "중요하다",
+      "vocab_id": "v_1798"
+     },
+     {
+      "surface": "복지이다",
+      "lemma": "복지",
+      "vocab_id": "v_3273"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 2,
+    "speaker": null,
+    "ko": "어떤 회사는 연봉이 높은 반면에 야근이 많고 연차를 쓰기 어렵다.",
+    "zh": "有的公司年薪高，相反地加班多、很難請特休。",
+    "target_words": [
+     {
+      "surface": "회사는",
+      "lemma": "회사",
+      "vocab_id": "v_1033"
+     },
+     {
+      "surface": "연봉이",
+      "lemma": "연봉",
+      "vocab_id": "v_3214"
+     },
+     {
+      "surface": "높은",
+      "lemma": "높다",
+      "vocab_id": "v_1535"
+     },
+     {
+      "surface": "야근이",
+      "lemma": "야근",
+      "vocab_id": "v_3252"
+     },
+     {
+      "surface": "많고",
+      "lemma": "많다",
+      "vocab_id": "v_1785"
+     },
+     {
+      "surface": "연차를",
+      "lemma": "연차",
+      "vocab_id": "v_3275"
+     },
+     {
+      "surface": "어렵다",
+      "lemma": "어렵다",
+      "vocab_id": "v_1789"
+     }
+    ],
+    "grammar_ids": [
+     "g_305"
+    ]
+   },
+   {
+    "sentence_index": 3,
+    "speaker": null,
+    "ko": "다른 회사는 월급은 조금 적지만 육아휴직과 출산휴가를 마음 편히 쓸 수 있다.",
+    "zh": "另一家公司雖然薪水少一點，但可以放心地請育嬰假和產假。",
+    "target_words": [
+     {
+      "surface": "다른",
+      "lemma": "다르다",
+      "vocab_id": "v_1794"
+     },
+     {
+      "surface": "회사는",
+      "lemma": "회사",
+      "vocab_id": "v_1033"
+     },
+     {
+      "surface": "월급은",
+      "lemma": "월급",
+      "vocab_id": "v_3269"
+     },
+     {
+      "surface": "조금",
+      "lemma": "조금",
+      "vocab_id": "v_1404"
+     },
+     {
+      "surface": "적지만",
+      "lemma": "적다",
+      "vocab_id": "v_1786"
+     },
+     {
+      "surface": "육아휴직과",
+      "lemma": "육아휴직",
+      "vocab_id": "v_3278"
+     },
+     {
+      "surface": "출산휴가를",
+      "lemma": "출산휴가",
+      "vocab_id": "v_3277"
+     },
+     {
+      "surface": "마음",
+      "lemma": "마음",
+      "vocab_id": "v_1711"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": null,
+    "ko": "최근에는 급여뿐만 아니라 근무시간과 휴가 제도를 중요하게 생각하는 사람이 많아졌다.",
+    "zh": "最近不只是薪資，重視工作時間和休假制度的人也變多了。",
+    "target_words": [
+     {
+      "surface": "급여뿐만",
+      "lemma": "급여",
+      "vocab_id": "v_3270"
+     },
+     {
+      "surface": "근무시간과",
+      "lemma": "근무시간",
+      "vocab_id": "v_3292"
+     },
+     {
+      "surface": "휴가",
+      "lemma": "휴가",
+      "vocab_id": "v_2757"
+     },
+     {
+      "surface": "제도를",
+      "lemma": "제도",
+      "vocab_id": "new_01"
+     },
+     {
+      "surface": "중요하게",
+      "lemma": "중요하다",
+      "vocab_id": "v_1798"
+     },
+     {
+      "surface": "생각하는",
+      "lemma": "생각하다",
+      "vocab_id": "v_1772"
+     },
+     {
+      "surface": "사람이",
+      "lemma": "사람",
+      "vocab_id": "v_1015"
+     }
+    ],
+    "grammar_ids": [
+     "g_306"
+    ]
+   },
+   {
+    "sentence_index": 5,
+    "speaker": null,
+    "ko": "그래서 연봉이 높아도 퇴사하거나 이직하는 사람이 적지 않다.",
+    "zh": "所以即使年薪高，離職或跳槽的人也不少。",
+    "target_words": [
+     {
+      "surface": "그래서",
+      "lemma": "그래서",
+      "vocab_id": "v_1840"
+     },
+     {
+      "surface": "연봉이",
+      "lemma": "연봉",
+      "vocab_id": "v_3214"
+     },
+     {
+      "surface": "높아도",
+      "lemma": "높다",
+      "vocab_id": "v_1535"
+     },
+     {
+      "surface": "퇴사",
+      "lemma": "퇴사",
+      "vocab_id": "v_3284"
+     },
+     {
+      "surface": "이직",
+      "lemma": "이직",
+      "vocab_id": "v_3285"
+     },
+     {
+      "surface": "사람이",
+      "lemma": "사람",
+      "vocab_id": "v_1015"
+     },
+     {
+      "surface": "적지",
+      "lemma": "적다",
+      "vocab_id": "v_1786"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 6,
+    "speaker": null,
+    "ko": "결국 일과 삶의 균형을 추구하는 사람이 늘어나고 있는 것이다.",
+    "zh": "說到底，追求工作與生活平衡的人越來越多了。",
+    "target_words": [
+     {
+      "surface": "결국",
+      "lemma": "결국",
+      "vocab_id": "v_3118"
+     },
+     {
+      "surface": "균형을",
+      "lemma": "균형",
+      "vocab_id": "v_3347"
+     },
+     {
+      "surface": "추구하는",
+      "lemma": "추구하다",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "사람이",
+      "lemma": "사람",
+      "vocab_id": "v_1015"
+     },
+     {
+      "surface": "늘어나고",
+      "lemma": "늘어나다",
+      "vocab_id": "v_2221"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 4,
+    "word": "제도",
+    "pos": "名詞",
+    "hanja": "制度",
+    "meaning_zh": "制度"
+   },
+   {
+    "id": "new_02",
+    "level": 4,
+    "word": "추구하다",
+    "pos": "動詞",
+    "hanja": "追求",
+    "meaning_zh": "追求"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_305",
+    "pattern": "動詞語幹 + -는 반면(에)／形容詞語幹 + -(으)ㄴ 반면(에)",
+    "meaning": "…，相反地…（對比兩面）",
+    "explanation": "說明同一件事的兩個相反面：연봉이 높은 반면에 야근이 많다（年薪高，相反地加班多）。形容詞沒有收音接 -ㄴ 반면、有收音接 -은 반면；動詞接 -는 반면。比 -지만 更正式，常用在說明文、比較分析。",
+    "extra_example_ko": "도시는 편리한 반면에 공기가 안 좋아요.",
+    "extra_example_zh": "城市很方便，相反地空氣不好。"
+   },
+   {
+    "grammar_id": "g_306",
+    "pattern": "名詞 + 뿐만 아니라／動詞・形容詞 + -(으)ㄹ 뿐만 아니라",
+    "meaning": "不僅…而且…",
+    "explanation": "在前面的內容之外再加上後面的內容：급여뿐만 아니라 근무시간도 중요하다（不只薪資，工作時間也重要）。名詞直接接 뿐만 아니라；動詞、形容詞沒有收音接 -ㄹ 뿐만 아니라，有收音接 -을 뿐만 아니라（맛있을 뿐만 아니라）。後面常加 도。",
+    "extra_example_ko": "그 식당은 맛있을 뿐만 아니라 가격도 싸요.",
+    "extra_example_zh": "那家餐廳不僅好吃，價格也便宜。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_304",
+  "level": 3,
+  "topic": "韓國傳統文化與風俗",
+  "title_ko": "한국의 전통 풍습",
+  "title_zh": "韓國的傳統風俗",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": null,
+    "ko": "한국에는 오랫동안 이어져 온 다양한 전통 풍습이 있다.",
+    "zh": "韓國有許多長久流傳下來的傳統風俗。",
+    "target_words": [
+     {
+      "surface": "전통",
+      "lemma": "전통",
+      "vocab_id": "v_2747"
+     },
+     {
+      "surface": "풍습이",
+      "lemma": "풍습",
+      "vocab_id": "v_3304"
+     },
+     {
+      "surface": "있다",
+      "lemma": "있다",
+      "vocab_id": "v_1062"
+     }
+    ],
+    "grammar_ids": [
+     "g_308"
+    ]
+   },
+   {
+    "sentence_index": 2,
+    "speaker": null,
+    "ko": "명절이 되면 가족들이 한복을 입고 웃어른께 큰절을 올린다.",
+    "zh": "每逢節日，家人們會穿上韓服，向長輩行大禮。",
+    "target_words": [
+     {
+      "surface": "명절이",
+      "lemma": "명절",
+      "vocab_id": "v_2457"
+     },
+     {
+      "surface": "되면",
+      "lemma": "되다",
+      "vocab_id": "v_1743"
+     },
+     {
+      "surface": "가족들이",
+      "lemma": "가족",
+      "vocab_id": "v_1035"
+     },
+     {
+      "surface": "한복을",
+      "lemma": "한복",
+      "vocab_id": "v_3303"
+     },
+     {
+      "surface": "입고",
+      "lemma": "입다",
+      "vocab_id": "v_1505"
+     },
+     {
+      "surface": "웃어른께",
+      "lemma": "웃어른",
+      "vocab_id": "v_3311"
+     },
+     {
+      "surface": "큰절을",
+      "lemma": "큰절",
+      "vocab_id": "v_3312"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 3,
+    "speaker": null,
+    "ko": "그리고 윷놀이나 연날리기 같은 전통 놀이를 함께 즐긴다.",
+    "zh": "然後一起享受擲柶、放風箏等傳統遊戲。",
+    "target_words": [
+     {
+      "surface": "그리고",
+      "lemma": "그리고",
+      "vocab_id": "v_1839"
+     },
+     {
+      "surface": "윷놀이나",
+      "lemma": "윷놀이",
+      "vocab_id": "v_3313"
+     },
+     {
+      "surface": "연날리기",
+      "lemma": "연날리기",
+      "vocab_id": "v_3315"
+     },
+     {
+      "surface": "같은",
+      "lemma": "같다",
+      "vocab_id": "v_1792"
+     },
+     {
+      "surface": "전통",
+      "lemma": "전통",
+      "vocab_id": "v_2747"
+     },
+     {
+      "surface": "함께",
+      "lemma": "함께",
+      "vocab_id": "v_1609"
+     },
+     {
+      "surface": "즐긴다",
+      "lemma": "즐기다",
+      "vocab_id": "v_2492"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": null,
+    "ko": "또 겨울이 오기 전에는 온 가족이 모여 김장을 한다.",
+    "zh": "另外，冬天來臨前全家人會聚在一起醃泡菜。",
+    "target_words": [
+     {
+      "surface": "또",
+      "lemma": "또",
+      "vocab_id": "v_1844"
+     },
+     {
+      "surface": "겨울이",
+      "lemma": "겨울",
+      "vocab_id": "v_1549"
+     },
+     {
+      "surface": "오기",
+      "lemma": "오다",
+      "vocab_id": "v_1752"
+     },
+     {
+      "surface": "전에는",
+      "lemma": "전",
+      "vocab_id": "v_1846"
+     },
+     {
+      "surface": "가족이",
+      "lemma": "가족",
+      "vocab_id": "v_1035"
+     },
+     {
+      "surface": "모여",
+      "lemma": "모이다",
+      "vocab_id": "v_2493"
+     },
+     {
+      "surface": "김장을",
+      "lemma": "김장",
+      "vocab_id": "v_3324"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 5,
+    "speaker": null,
+    "ko": "이런 풍습에는 조상을 존경하고 효도를 중요하게 여기는 마음이 담겨 있다.",
+    "zh": "這些風俗中蘊含著尊敬祖先、重視孝道的心意。",
+    "target_words": [
+     {
+      "surface": "풍습에는",
+      "lemma": "풍습",
+      "vocab_id": "v_3304"
+     },
+     {
+      "surface": "조상을",
+      "lemma": "조상",
+      "vocab_id": "v_3308"
+     },
+     {
+      "surface": "존경하고",
+      "lemma": "존경하다",
+      "vocab_id": "v_3334"
+     },
+     {
+      "surface": "효도를",
+      "lemma": "효도",
+      "vocab_id": "v_3309"
+     },
+     {
+      "surface": "중요하게",
+      "lemma": "중요하다",
+      "vocab_id": "v_1798"
+     },
+     {
+      "surface": "여기는",
+      "lemma": "여기다",
+      "vocab_id": "new_01"
+     },
+     {
+      "surface": "마음이",
+      "lemma": "마음",
+      "vocab_id": "v_1711"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 6,
+    "speaker": null,
+    "ko": "전통은 알면 알수록 더 흥미롭다. 그래서 다음 세대에게 잘 계승해야 한다.",
+    "zh": "傳統越了解越有趣。所以應該好好傳承給下一代。",
+    "target_words": [
+     {
+      "surface": "전통은",
+      "lemma": "전통",
+      "vocab_id": "v_2747"
+     },
+     {
+      "surface": "알면",
+      "lemma": "알다",
+      "vocab_id": "v_1161"
+     },
+     {
+      "surface": "알수록",
+      "lemma": "알다",
+      "vocab_id": "v_1161"
+     },
+     {
+      "surface": "더",
+      "lemma": "더",
+      "vocab_id": "v_1402"
+     },
+     {
+      "surface": "흥미롭다",
+      "lemma": "흥미롭다",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "그래서",
+      "lemma": "그래서",
+      "vocab_id": "v_1840"
+     },
+     {
+      "surface": "다음",
+      "lemma": "다음",
+      "vocab_id": "v_1827"
+     },
+     {
+      "surface": "계승해야",
+      "lemma": "계승하다",
+      "vocab_id": "v_3336"
+     }
+    ],
+    "grammar_ids": [
+     "g_307"
+    ]
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 4,
+    "word": "여기다",
+    "pos": "動詞",
+    "hanja": null,
+    "meaning_zh": "認為、視為"
+   },
+   {
+    "id": "new_02",
+    "level": 4,
+    "word": "흥미롭다",
+    "pos": "形容詞",
+    "hanja": "興味",
+    "meaning_zh": "有趣、引人入勝"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_307",
+    "pattern": "動詞／形容詞語幹 + -(으)면 -(으)ㄹ수록",
+    "meaning": "越…越…",
+    "explanation": "表示程度隨著前面的增加而加深：알면 알수록 흥미롭다（越了解越有趣）。也可以只用 -(으)ㄹ수록：생각할수록 화가 나요（越想越生氣）。沒有收音接 -ㄹ수록，有收音接 -을수록（먹을수록）；前面常重複同一個動詞加 -(으)면。",
+    "extra_example_ko": "한국어는 배울수록 재미있어요.",
+    "extra_example_zh": "韓文越學越有趣。"
+   },
+   {
+    "grammar_id": "g_308",
+    "pattern": "動詞語幹 + -아/어 오다",
+    "meaning": "（從過去）一直…過來",
+    "explanation": "表示動作或狀態從過去持續到現在：이어져 온 풍습（一直流傳下來的風俗）、십 년 동안 일해 왔다（工作了十年到現在）。接法和 -아요/어요 一樣。相反地，-아/어 가다 表示從現在持續到未來。",
+    "extra_example_ko": "저는 어릴 때부터 피아노를 배워 왔어요.",
+    "extra_example_zh": "我從小就一直在學鋼琴。"
+   }
+  ]
+ },
+ {
+  "article_id": "art_305",
+  "level": 3,
+  "topic": "飲食文化與養生觀念",
+  "title_ko": "한국의 음식 문화와 건강",
+  "title_zh": "韓國的飲食文化與健康",
+  "sentences": [
+   {
+    "sentence_index": 1,
+    "speaker": null,
+    "ko": "한국 음식에는 김치나 된장 같은 발효식품이 많다.",
+    "zh": "韓國料理中有很多像泡菜、大醬這樣的發酵食品。",
+    "target_words": [
+     {
+      "surface": "한국",
+      "lemma": "한국",
+      "vocab_id": "v_1018"
+     },
+     {
+      "surface": "음식에는",
+      "lemma": "음식",
+      "vocab_id": "v_1341"
+     },
+     {
+      "surface": "김치나",
+      "lemma": "김치",
+      "vocab_id": "v_1343"
+     },
+     {
+      "surface": "된장",
+      "lemma": "된장",
+      "vocab_id": "v_2434"
+     },
+     {
+      "surface": "같은",
+      "lemma": "같다",
+      "vocab_id": "v_1792"
+     },
+     {
+      "surface": "발효식품이",
+      "lemma": "발효식품",
+      "vocab_id": "v_3338"
+     },
+     {
+      "surface": "많다",
+      "lemma": "많다",
+      "vocab_id": "v_1785"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 2,
+    "speaker": null,
+    "ko": "발효식품은 소화를 돕는 데다가 유산균이 풍부해서 면역력에도 좋다.",
+    "zh": "發酵食品能幫助消化，再加上富含乳酸菌，對免疫力也很好。",
+    "target_words": [
+     {
+      "surface": "발효식품은",
+      "lemma": "발효식품",
+      "vocab_id": "v_3338"
+     },
+     {
+      "surface": "소화를",
+      "lemma": "소화",
+      "vocab_id": "v_3348"
+     },
+     {
+      "surface": "돕는",
+      "lemma": "돕다",
+      "vocab_id": "v_1780"
+     },
+     {
+      "surface": "유산균이",
+      "lemma": "유산균",
+      "vocab_id": "v_3350"
+     },
+     {
+      "surface": "풍부해서",
+      "lemma": "풍부하다",
+      "vocab_id": "new_01"
+     },
+     {
+      "surface": "면역력에도",
+      "lemma": "면역력",
+      "vocab_id": "v_3349"
+     },
+     {
+      "surface": "좋다",
+      "lemma": "좋다",
+      "vocab_id": "v_1783"
+     }
+    ],
+    "grammar_ids": [
+     "g_309"
+    ]
+   },
+   {
+    "sentence_index": 3,
+    "speaker": null,
+    "ko": "또 한국 사람들은 여름에 삼계탕 같은 보양식을 먹으며 더위를 이긴다.",
+    "zh": "另外，韓國人夏天會吃人蔘雞湯這類補身食物來對抗炎熱。",
+    "target_words": [
+     {
+      "surface": "또",
+      "lemma": "또",
+      "vocab_id": "v_1844"
+     },
+     {
+      "surface": "한국",
+      "lemma": "한국",
+      "vocab_id": "v_1018"
+     },
+     {
+      "surface": "사람들은",
+      "lemma": "사람",
+      "vocab_id": "v_1015"
+     },
+     {
+      "surface": "여름에",
+      "lemma": "여름",
+      "vocab_id": "v_1547"
+     },
+     {
+      "surface": "삼계탕",
+      "lemma": "삼계탕",
+      "vocab_id": "v_1365"
+     },
+     {
+      "surface": "같은",
+      "lemma": "같다",
+      "vocab_id": "v_1792"
+     },
+     {
+      "surface": "보양식을",
+      "lemma": "보양식",
+      "vocab_id": "v_3339"
+     },
+     {
+      "surface": "먹으며",
+      "lemma": "먹다",
+      "vocab_id": "v_1749"
+     },
+     {
+      "surface": "이긴다",
+      "lemma": "이기다",
+      "vocab_id": "v_1639"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 4,
+    "speaker": null,
+    "ko": "하지만 바쁜 현대인들은 끼니를 거르거나 인스턴트 음식을 자주 먹는다.",
+    "zh": "但是忙碌的現代人常常不吃正餐，或是吃即食食品。",
+    "target_words": [
+     {
+      "surface": "하지만",
+      "lemma": "하지만",
+      "vocab_id": "v_1842"
+     },
+     {
+      "surface": "바쁜",
+      "lemma": "바쁘다",
+      "vocab_id": "v_1690"
+     },
+     {
+      "surface": "현대인들은",
+      "lemma": "현대인",
+      "vocab_id": "new_02"
+     },
+     {
+      "surface": "끼니를",
+      "lemma": "끼니",
+      "vocab_id": "v_3363"
+     },
+     {
+      "surface": "거르거나",
+      "lemma": "거르다",
+      "vocab_id": "v_3364"
+     },
+     {
+      "surface": "인스턴트",
+      "lemma": "인스턴트",
+      "vocab_id": "v_3353"
+     },
+     {
+      "surface": "음식을",
+      "lemma": "음식",
+      "vocab_id": "v_1341"
+     },
+     {
+      "surface": "자주",
+      "lemma": "자주",
+      "vocab_id": "v_1611"
+     },
+     {
+      "surface": "먹는다",
+      "lemma": "먹다",
+      "vocab_id": "v_1749"
+     }
+    ],
+    "grammar_ids": []
+   },
+   {
+    "sentence_index": 5,
+    "speaker": null,
+    "ko": "이런 식습관이 계속되다 보면 건강을 해치기 쉽다.",
+    "zh": "這樣的飲食習慣持續下去的話，很容易傷害健康。",
+    "target_words": [
+     {
+      "surface": "식습관이",
+      "lemma": "식습관",
+      "vocab_id": "v_3062"
+     },
+     {
+      "surface": "쉽다",
+      "lemma": "쉽다",
+      "vocab_id": "v_1790"
+     }
+    ],
+    "grammar_ids": [
+     "g_310"
+    ]
+   },
+   {
+    "sentence_index": 6,
+    "speaker": null,
+    "ko": "그러므로 제철 채소와 단백질을 골고루 섭취하는 균형 잡힌 식단이 중요하다.",
+    "zh": "因此，均衡攝取當季蔬菜和蛋白質的飲食很重要。",
+    "target_words": [
+     {
+      "surface": "그러므로",
+      "lemma": "그러므로",
+      "vocab_id": "v_3132"
+     },
+     {
+      "surface": "제철",
+      "lemma": "제철",
+      "vocab_id": "v_3356"
+     },
+     {
+      "surface": "단백질을",
+      "lemma": "단백질",
+      "vocab_id": "v_3341"
+     },
+     {
+      "surface": "골고루",
+      "lemma": "골고루",
+      "vocab_id": "v_3361"
+     },
+     {
+      "surface": "섭취하는",
+      "lemma": "섭취하다",
+      "vocab_id": "v_3360"
+     },
+     {
+      "surface": "균형",
+      "lemma": "균형",
+      "vocab_id": "v_3347"
+     },
+     {
+      "surface": "식단이",
+      "lemma": "식단",
+      "vocab_id": "v_3362"
+     },
+     {
+      "surface": "중요하다",
+      "lemma": "중요하다",
+      "vocab_id": "v_1798"
+     }
+    ],
+    "grammar_ids": []
+   }
+  ],
+  "challenge_vocab": [
+   {
+    "id": "new_01",
+    "level": 4,
+    "word": "풍부하다",
+    "pos": "形容詞",
+    "hanja": "豐富",
+    "meaning_zh": "豐富、充足"
+   },
+   {
+    "id": "new_02",
+    "level": 4,
+    "word": "현대인",
+    "pos": "名詞",
+    "hanja": "現代人",
+    "meaning_zh": "現代人"
+   }
+  ],
+  "grammar_notes": [
+   {
+    "grammar_id": "g_309",
+    "pattern": "動詞語幹 + -는 데다가／形容詞語幹 + -(으)ㄴ 데다가",
+    "meaning": "不但…再加上…",
+    "explanation": "在前面的情況上再疊加一個同方向的情況：소화를 돕는 데다가 면역력에도 좋다（能幫助消化，再加上對免疫力也好）。動詞接 -는 데다가，形容詞沒有收音接 -ㄴ 데다가、有收音接 -은 데다가，名詞接 -인 데다가。前後要同樣是好事或同樣是壞事。",
+    "extra_example_ko": "비가 오는 데다가 바람도 많이 불어요.",
+    "extra_example_zh": "下著雨，再加上風也很大。"
+   },
+   {
+    "grammar_id": "g_310",
+    "pattern": "動詞語幹 + -다(가) 보면",
+    "meaning": "（一直）…下去的話，就會…",
+    "explanation": "表示持續做某件事，自然會出現後面的結果：계속되다 보면 건강을 해치기 쉽다（持續下去容易傷害健康）、열심히 하다 보면 잘하게 될 거예요（努力下去就會變厲害）。不管有沒有收音都接 -다 보면。",
+    "extra_example_ko": "한국 드라마를 계속 보다 보면 한국어가 들릴 거예요.",
+    "extra_example_zh": "一直看韓劇的話，就會聽得懂韓文了。"
    }
   ]
  },
